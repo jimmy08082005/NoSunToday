@@ -1,13 +1,16 @@
 package pueblo
 
 import (
-	"container/heap"
 	"errors"
 	"strings"
 	"testing"
 )
 
 func crearCallejeroDePrueba() Callejero {
+	// En el entorno de Atarfe:
+	// - "Calle Soleada" (B -> D directo): ~111.19 m sin sombra (camino más corto / caso base).
+	// - "Calle Arbolada" (B -> C1 -> D): ~153.80 m con frondosidad 1.0 (rodeo 1.38x < 2.85x).
+	// - "Calle Rodeo Largo" (B -> C2 -> D): ~371.22 m con frondosidad 1.0 (rodeo 3.34x > 2.85x).
 	puntoA := Coordenada{Latitud: 37.2220, Longitud: -3.6880}
 	puntoB := Coordenada{Latitud: 37.2230, Longitud: -3.6880}
 	puntoD := Coordenada{Latitud: 37.2240, Longitud: -3.6880}
@@ -48,58 +51,6 @@ func crearCallejeroDePrueba() Callejero {
 	}
 }
 
-func rutaBasePorDistancia(callejero Callejero, origen, destino NombreCalle) (Callejero, error) {
-	calleOrigen := callejero.Calles[origen]
-	calleDestino := callejero.Calles[destino]
-	grafo := callejero.generarGrafo()
-
-	nodosDestino := make(map[Coordenada]bool)
-	for _, tramo := range calleDestino.Tramos {
-		nodosDestino[tramo.Inicio] = true
-		nodosDestino[tramo.Fin] = true
-	}
-
-	distancias := make(map[Coordenada]float64)
-	previos := make(map[Coordenada]pasoPrevio)
-	cola := &colaPrioridad{}
-	heap.Init(cola)
-
-	for _, tramo := range calleOrigen.Tramos {
-		for _, punto := range []Coordenada{tramo.Inicio, tramo.Fin} {
-			if _, ok := distancias[punto]; !ok {
-				distancias[punto] = 0
-				heap.Push(cola, nodoCola{coord: punto, coste: 0})
-			}
-		}
-	}
-
-	for cola.Len() > 0 {
-		actual := heap.Pop(cola).(nodoCola)
-		if actual.coste > distancias[actual.coord] {
-			continue
-		}
-		if nodosDestino[actual.coord] {
-			return callejero.reconstruirCallejeroRuta(origen, destino, actual.coord, previos), nil
-		}
-		for nombreCalle, tramos := range grafo[actual.coord] {
-			for _, tramo := range tramos {
-				siguiente := tramo.Fin
-				if actual.coord == tramo.Fin {
-					siguiente = tramo.Inicio
-				}
-				nuevaDist := actual.coste + tramo.Longitud()
-				if ant, visitado := distancias[siguiente]; !visitado || nuevaDist < ant {
-					distancias[siguiente] = nuevaDist
-					previos[siguiente] = pasoPrevio{desde: actual.coord, calle: nombreCalle, tramo: tramo}
-					heap.Push(cola, nodoCola{coord: siguiente, coste: nuevaDist})
-				}
-			}
-		}
-	}
-
-	return Callejero{}, ErrRutaNoEncontrada
-}
-
 func exposicionSolMetros(ruta Callejero) float64 {
 	var metrosAlSol float64
 	for _, calle := range ruta.Calles {
@@ -114,69 +65,67 @@ func exposicionSolMetros(ruta Callejero) float64 {
 	return metrosAlSol
 }
 
-func distanciaTotalRuta(ruta Callejero) float64 {
-	var total float64
-	for _, calle := range ruta.Calles {
-		for _, tramo := range calle.Tramos {
-			total += tramo.Longitud()
+func comprobarCallesRuta(t *testing.T, ruta Callejero, esperadas []NombreCalle) {
+	t.Helper()
+	if len(ruta.Calles) != len(esperadas) {
+		t.Fatalf("numero de calles incorrecto: obtenidas %d (%v), esperadas %d (%v)",
+			len(ruta.Calles), ruta.Calles, len(esperadas), esperadas)
+	}
+	for _, nombre := range esperadas {
+		if _, existe := ruta.Calles[nombre]; !existe {
+			t.Errorf("se esperaba la calle %q en la ruta, pero no esta: %v", nombre, ruta.Calles)
 		}
 	}
-	return total
 }
 
-func TestMejoraSobreCasoBase(t *testing.T) {
-	t.Run("reduce la exposicion al sol frente al caso base sin penalizar en exceso la distancia", func(t *testing.T) {
+func TestCalcularRutaOptima(t *testing.T) {
+	t.Run("elige el rodeo moderado con arboles frente al camino directo al sol", func(t *testing.T) {
 		callejero := crearCallejeroDePrueba()
 		delete(callejero.Calles, "Calle Rodeo Largo")
 
-		rutaBase, err := rutaBasePorDistancia(callejero, "Calle Origen", "Calle Destino")
+		ruta, err := callejero.CalcularRuta("Calle Origen", "Calle Destino")
 		if err != nil {
-			t.Fatalf("error calculando ruta base: %v", err)
+			t.Fatalf("no se esperaba error: %v", err)
 		}
 
-		rutaOptima, err := callejero.CalcularRuta("Calle Origen", "Calle Destino")
-		if err != nil {
-			t.Fatalf("error calculando ruta optima: %v", err)
-		}
+		// El caso base por distancia pasaria por "Calle Soleada" (~111 m al sol en el tramo intermedio).
+		// La ruta optima debe sustituirla por "Calle Arbolada" (0 m al sol en ese tramo).
+		comprobarCallesRuta(t, ruta, []NombreCalle{"Calle Origen", "Calle Arbolada", "Calle Destino"})
 
-		solBase := exposicionSolMetros(rutaBase)
-		solOptima := exposicionSolMetros(rutaOptima)
-
-		if solOptima >= solBase {
-			t.Errorf("la ruta optima no mejora la proteccion solar del caso base: optima=%.2f m al sol, base=%.2f m al sol", solOptima, solBase)
-		}
-
-		distBase := distanciaTotalRuta(rutaBase)
-		distOptima := distanciaTotalRuta(rutaOptima)
-
-		if distOptima > distBase*1.5 {
-			t.Errorf("el rodeo es demasiado largo respecto al caso base: optima=%.2f m, base=%.2f m", distOptima, distBase)
+		solCasoBase := callejero.Calles["Calle Soleada"].Tramos[0].Longitud()
+		solTramoElegido := exposicionSolMetros(Callejero{
+			Calles: map[NombreCalle]Calle{"Calle Arbolada": ruta.Calles["Calle Arbolada"]},
+		})
+		if solTramoElegido >= solCasoBase {
+			t.Errorf("la ruta no reduce la exposicion al sol frente al camino directo: %.2f m >= %.2f m",
+				solTramoElegido, solCasoBase)
 		}
 	})
 
-	t.Run("no empeora el caso base cuando los rodeos con sombra son desproporcionados", func(t *testing.T) {
+	t.Run("descarta un rodeo excesivo con sombra y mantiene el camino directo", func(t *testing.T) {
 		callejero := crearCallejeroDePrueba()
 		delete(callejero.Calles, "Calle Arbolada")
 
-		rutaBase, err := rutaBasePorDistancia(callejero, "Calle Origen", "Calle Destino")
+		ruta, err := callejero.CalcularRuta("Calle Origen", "Calle Destino")
 		if err != nil {
-			t.Fatalf("error calculando ruta base: %v", err)
+			t.Fatalf("no se esperaba error: %v", err)
 		}
 
-		rutaOptima, err := callejero.CalcularRuta("Calle Origen", "Calle Destino")
-		if err != nil {
-			t.Fatalf("error calculando ruta optima: %v", err)
-		}
-
-		distBase := distanciaTotalRuta(rutaBase)
-		distOptima := distanciaTotalRuta(rutaOptima)
-
-		if distOptima > distBase {
-			t.Errorf("ante un rodeo excesivo deberia mantener la distancia del caso base: optima=%.2f m, base=%.2f m", distOptima, distBase)
-		}
+		comprobarCallesRuta(t, ruta, []NombreCalle{"Calle Origen", "Calle Soleada", "Calle Destino"})
 	})
 
-	t.Run("mejora el caso base cargando datos estructurados de OpenStreetMap", func(t *testing.T) {
+	t.Run("devuelve solo la calle de origen cuando origen y destino coinciden", func(t *testing.T) {
+		callejero := crearCallejeroDePrueba()
+
+		ruta, err := callejero.CalcularRuta("Calle Origen", "Calle Origen")
+		if err != nil {
+			t.Fatalf("no se esperaba error: %v", err)
+		}
+
+		comprobarCallesRuta(t, ruta, []NombreCalle{"Calle Origen"})
+	})
+
+	t.Run("elige la via arbolada al cargar datos estructurados de OpenStreetMap", func(t *testing.T) {
 		jsonOSM := `{
 			"elements": [
 				{"type": "node", "id": 1, "lat": 37.2220, "lon": -3.6880},
@@ -206,19 +155,12 @@ func TestMejoraSobreCasoBase(t *testing.T) {
 			t.Fatalf("error cargando datos OSM: %v", err)
 		}
 
-		rutaBase, err := rutaBasePorDistancia(callejero, "Calle Inicio", "Calle Meta")
-		if err != nil {
-			t.Fatalf("error calculando ruta base: %v", err)
-		}
-
-		rutaOptima, err := callejero.CalcularRuta("Calle Inicio", "Calle Meta")
+		ruta, err := callejero.CalcularRuta("Calle Inicio", "Calle Meta")
 		if err != nil {
 			t.Fatalf("error calculando ruta optima: %v", err)
 		}
 
-		if exposicionSolMetros(rutaOptima) >= exposicionSolMetros(rutaBase) {
-			t.Errorf("la ruta optima sobre datos OSM deberia reducir los metros al sol respecto al caso base")
-		}
+		comprobarCallesRuta(t, ruta, []NombreCalle{"Calle Inicio", "Paseo Arbolado", "Calle Meta"})
 	})
 }
 
@@ -284,5 +226,34 @@ func TestCalcularRutaErrores(t *testing.T) {
 				t.Errorf("error incorrecto: obtenido %v, esperado %v", err, tc.errorEsperado)
 			}
 		})
+	}
+
+	t.Run("falla al cargar datos OSM con coordenadas fuera de rango", func(t *testing.T) {
+		jsonOSMInvalido := `{
+			"elements": [
+				{"type": "node", "id": 1, "lat": 95.0, "lon": -3.6880}
+			]
+		}`
+
+		_, err := CargarCalles(strings.NewReader(jsonOSMInvalido))
+		if err == nil {
+			t.Errorf("se esperaba error al procesar una latitud mayor de 90 grados")
+		}
+	})
+}
+
+func TestComponentesRutaOptima(t *testing.T) {
+	p1 := Coordenada{Latitud: 37.2220, Longitud: -3.6880}
+	p2 := Coordenada{Latitud: 37.2230, Longitud: -3.6880}
+	tramo := Tramo{Inicio: p1, Fin: p2}
+
+	if tramo.otroExtremo(p1) != p2 || tramo.otroExtremo(p2) != p1 {
+		t.Errorf("otroExtremo no devuelve el extremo opuesto del tramo")
+	}
+
+	calle := Calle{Tramos: []Tramo{tramo}}
+	nodos := calle.nodos()
+	if !nodos[p1] || !nodos[p2] || len(nodos) != 2 {
+		t.Errorf("nodos() deberia devolver exactamente los 2 extremos unicos, obtuvo: %v", nodos)
 	}
 }

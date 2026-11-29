@@ -28,14 +28,29 @@ func CargarCalles(r io.Reader) (Callejero, error) {
 		return Callejero{}, fmt.Errorf("error decodificando JSON de OpenStreetMap: %w", err)
 	}
 
+	nodos, arboles, vias, err := extraerElementosOSM(datos.Elements)
+	if err != nil {
+		return Callejero{}, err
+	}
+
+	calles := construirCallesDesdeVias(vias, nodos)
+	asignarArbolesATramos(calles, arboles)
+
+	return Callejero{Calles: calles}, nil
+}
+
+func extraerElementosOSM(elementos []elementoOSM) (map[int64]Coordenada, []Coordenada, []elementoOSM, error) {
 	nodos := make(map[int64]Coordenada)
 	var arboles []Coordenada
 	var vias []elementoOSM
 
-	for _, el := range datos.Elements {
+	for _, el := range elementos {
 		switch el.Type {
 		case "node":
-			coord := Coordenada{Latitud: el.Lat, Longitud: el.Lon}
+			coord, err := NuevaCoordenada(el.Lat, el.Lon)
+			if err != nil {
+				return nil, nil, nil, fmt.Errorf("nodo OSM %d con coordenadas inválidas: %w", el.ID, err)
+			}
 			nodos[el.ID] = coord
 			if el.Tags["natural"] == "tree" {
 				arboles = append(arboles, coord)
@@ -47,32 +62,26 @@ func CargarCalles(r io.Reader) (Callejero, error) {
 		}
 	}
 
+	return nodos, arboles, vias, nil
+}
+
+func construirCallesDesdeVias(vias []elementoOSM, nodos map[int64]Coordenada) map[NombreCalle]Calle {
 	calles := make(map[NombreCalle]Calle)
+
 	for _, via := range vias {
-		if len(via.Nodes) < 2 {
-			continue
-		}
-
 		nombre := NombreCalle(via.Tags["name"])
-
 		for i := 1; i < len(via.Nodes); i++ {
-			coordInicio, okInicio := nodos[via.Nodes[i-1]]
-			coordFin, okFin := nodos[via.Nodes[i]]
-
-			if okInicio && okFin && coordInicio != coordFin {
+			inicio, okInicio := nodos[via.Nodes[i-1]]
+			fin, okFin := nodos[via.Nodes[i]]
+			if okInicio && okFin && inicio != fin {
 				calle := calles[nombre]
-				calle.Tramos = append(calle.Tramos, Tramo{
-					Inicio: coordInicio,
-					Fin:    coordFin,
-				})
+				calle.Tramos = append(calle.Tramos, Tramo{Inicio: inicio, Fin: fin})
 				calles[nombre] = calle
 			}
 		}
 	}
 
-	asignarArbolesATramos(calles, arboles)
-
-	return Callejero{Calles: calles}, nil
+	return calles
 }
 
 func esViaPeatonalValida(tags map[string]string) bool {

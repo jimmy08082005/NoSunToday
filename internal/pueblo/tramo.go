@@ -9,7 +9,6 @@ const densidadSombraCompleta = 0.1
 
 var (
 	ErrTramoLongitudCero  = errors.New("no se puede calcular la frondosidad de un tramo con longitud cero")
-	ErrPesoSombraInvalido = errors.New("el peso de la sombra debe estar en el intervalo [0, 1)")
 )
 
 type TipoCalle string

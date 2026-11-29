@@ -12,49 +12,23 @@ var (
 )
 
 func (c Callejero) CalcularRuta(origen, destino NombreCalle) (Callejero, error) {
-	calleOrigen, okOrigen := c.Calles[origen]
-	if !okOrigen || len(calleOrigen.Tramos) == 0 {
-		return Callejero{}, fmt.Errorf("%w: %s", ErrCalleNoEncontrada, origen)
-	}
-
-	calleDestino, okDestino := c.Calles[destino]
-	if !okDestino || len(calleDestino.Tramos) == 0 {
-		return Callejero{}, fmt.Errorf("%w: %s", ErrCalleNoEncontrada, destino)
+	calleOrigen, calleDestino, err := c.validarExtremosRuta(origen, destino)
+	if err != nil {
+		return Callejero{}, err
 	}
 
 	if origen == destino {
 		return Callejero{
-			Calles: map[NombreCalle]Calle{
-				origen: calleOrigen,
-			},
+			Calles: map[NombreCalle]Calle{origen: calleOrigen},
 		}, nil
 	}
 
 	grafo := c.generarGrafo()
-
-	nodosDestino := make(map[Coordenada]bool)
-	for _, tramo := range calleDestino.Tramos {
-		nodosDestino[tramo.Inicio] = true
-		nodosDestino[tramo.Fin] = true
-	}
-
-	costes := make(map[Coordenada]float64)
-	previos := make(map[Coordenada]pasoPrevio)
-	cola := &colaPrioridad{}
-	heap.Init(cola)
-
-	for _, tramo := range calleOrigen.Tramos {
-		for _, punto := range []Coordenada{tramo.Inicio, tramo.Fin} {
-			if _, yaIniciado := costes[punto]; !yaIniciado {
-				costes[punto] = 0
-				heap.Push(cola, nodoCola{coord: punto, coste: 0})
-			}
-		}
-	}
+	nodosDestino := calleDestino.nodos()
+	costes, previos, cola := inicializarBusqueda(calleOrigen)
 
 	for cola.Len() > 0 {
 		actual := heap.Pop(cola).(nodoCola)
-
 		if actual.coste > costes[actual.coord] {
 			continue
 		}
@@ -63,35 +37,87 @@ func (c Callejero) CalcularRuta(origen, destino NombreCalle) (Callejero, error) 
 			return c.reconstruirCallejeroRuta(origen, destino, actual.coord, previos), nil
 		}
 
-		for nombreCalle, tramos := range grafo[actual.coord] {
-			for _, tramo := range tramos {
-				siguiente := tramo.Fin
-				if actual.coord == tramo.Fin {
-					siguiente = tramo.Inicio
-				}
-
-				costeTramo, err := tramo.Coste()
-				if err != nil {
-					return Callejero{}, err
-				}
-
-				nuevoCoste := actual.coste + costeTramo
-				costeAnterior, visitado := costes[siguiente]
-
-				if !visitado || nuevoCoste < costeAnterior {
-					costes[siguiente] = nuevoCoste
-					previos[siguiente] = pasoPrevio{
-						desde: actual.coord,
-						calle: nombreCalle,
-						tramo: tramo,
-					}
-					heap.Push(cola, nodoCola{coord: siguiente, coste: nuevoCoste})
-				}
-			}
+		if err := explorarVecinos(actual, grafo[actual.coord], costes, previos, cola); err != nil {
+			return Callejero{}, err
 		}
 	}
 
 	return Callejero{}, ErrRutaNoEncontrada
+}
+
+func (c Callejero) validarExtremosRuta(origen, destino NombreCalle) (Calle, Calle, error) {
+	calleOrigen, okOrigen := c.Calles[origen]
+	if !okOrigen || len(calleOrigen.Tramos) == 0 {
+		return Calle{}, Calle{}, fmt.Errorf("%w: %s", ErrCalleNoEncontrada, origen)
+	}
+
+	calleDestino, okDestino := c.Calles[destino]
+	if !okDestino || len(calleDestino.Tramos) == 0 {
+		return Calle{}, Calle{}, fmt.Errorf("%w: %s", ErrCalleNoEncontrada, destino)
+	}
+
+	return calleOrigen, calleDestino, nil
+}
+
+func (ca Calle) nodos() map[Coordenada]bool {
+	conjunto := make(map[Coordenada]bool)
+	for _, tramo := range ca.Tramos {
+		conjunto[tramo.Inicio] = true
+		conjunto[tramo.Fin] = true
+	}
+	return conjunto
+}
+
+func inicializarBusqueda(calleOrigen Calle) (map[Coordenada]float64, map[Coordenada]pasoPrevio, *colaPrioridad) {
+	costes := make(map[Coordenada]float64)
+	previos := make(map[Coordenada]pasoPrevio)
+	cola := &colaPrioridad{}
+	heap.Init(cola)
+
+	for punto := range calleOrigen.nodos() {
+		costes[punto] = 0
+		heap.Push(cola, nodoCola{coord: punto, coste: 0})
+	}
+
+	return costes, previos, cola
+}
+
+func explorarVecinos(
+	actual nodoCola,
+	adyacentes map[NombreCalle][]Tramo,
+	costes map[Coordenada]float64,
+	previos map[Coordenada]pasoPrevio,
+	cola *colaPrioridad,
+) error {
+	for nombreCalle, tramos := range adyacentes {
+		for _, tramo := range tramos {
+			costeTramo, err := tramo.Coste()
+			if err != nil {
+				return err
+			}
+
+			siguiente := tramo.otroExtremo(actual.coord)
+			nuevoCoste := actual.coste + costeTramo
+
+			if anterior, visitado := costes[siguiente]; !visitado || nuevoCoste < anterior {
+				costes[siguiente] = nuevoCoste
+				previos[siguiente] = pasoPrevio{
+					desde: actual.coord,
+					calle: nombreCalle,
+					tramo: tramo,
+				}
+				heap.Push(cola, nodoCola{coord: siguiente, coste: nuevoCoste})
+			}
+		}
+	}
+	return nil
+}
+
+func (t Tramo) otroExtremo(desde Coordenada) Coordenada {
+	if desde == t.Fin {
+		return t.Inicio
+	}
+	return t.Fin
 }
 
 func (c Callejero) generarGrafo() map[Coordenada]map[NombreCalle][]Tramo {
