@@ -86,7 +86,7 @@ Ahora Gingko podrá ejecutar el mismo test que las otras herramientas, por lo qu
 ![Captura del tiempo de ejecución de Ginkgo](../IMAGENES/justi20.png)
 El tiempo de ejecución de media usando Ginkgo es de 492.8 ms
 
-Se decide finalmente utilizar "go test", el cúal además es compatible con todos los frameworks que se van a ver a continuación. Ginko tarda bastante más y "gotestsum" también tiene un tiempo de ejecución ligeramente superior. Sin embargo, al fijarnos en la desviación vemos que la oscilación en los tiempos entre "go test" y "gotestsum" puede llevar a empates, por lo que teniendo en cuenta el criterio de desempate, la complejidad de la orden en make test, nos lleva a quedarnos con "Go Test". Esto es debido a qué la orden "go test -v ./...", que es la usada en el Makefile, tan solo necesita 16 caracteres, mientras que la orden "gotestsum --format testname ./..." precisa de 34 caracteres.
+Se decide finalmente utilizar "go test", el cúal además es compatible con todos los frameworks que se van a ver a continuación. Ginko tarda bastante más y "gotestsum" también tiene un tiempo de ejecución ligeramente superior. Sin embargo, al fijarnos en la desviación vemos que la oscilación en los tiempos entre "go test" y "gotestsum" puede llevar a empates, por lo que teniendo en cuenta el criterio de desempate, la complejidad de la orden en make test, nos lleva a quedarnos con "Go Test". En su forma base, la orden "go test ./..." contiene 13 caracteres frente a la orden "gotestsum ./...", que tiene 15 caracteres, por lo que la orden "go test ./..." es menos compleja y preferible en este caso.
 
 ## Framework
 
