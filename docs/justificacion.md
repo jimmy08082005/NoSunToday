@@ -41,7 +41,8 @@ Aunque todas las opciones son aceptables, siendo todas estables y mantenidas, el
 
 Para elegir la biblioteca de aserciones, se siguen los siguientes criterios:
 
-- Tiempo de Ejecución.
+
+- Tiempo de Ejecución
 
 Opciones:
 
