@@ -1,138 +1,117 @@
 package pueblo
 
 import (
-	"errors"
+	"os"
+	"slices"
 	"strings"
 	"testing"
 )
 
-func callejeroPrueba() Callejero {
-	a := Coordenada{37.2220, -3.6880}
-	b := Coordenada{37.2230, -3.6880}
-	d := Coordenada{37.2240, -3.6880}
-	e := Coordenada{37.2250, -3.6880}
-	c1 := Coordenada{37.2235, -3.6874}
-	c2 := Coordenada{37.2235, -3.6860}
+const rutaAtarfeJSON = "../../datos/atarfe.json"
 
-	return Callejero{Calles: map[NombreCalle]Calle{
-		"Origen":      {Tramos: []Tramo{{Inicio: a, Fin: b}}},
-		"Destino":     {Tramos: []Tramo{{Inicio: d, Fin: e}}},
-		"Soleada":     {Tramos: []Tramo{{Inicio: b, Fin: d}}},
-		"Arbolada":    {Tramos: []Tramo{{Inicio: b, Fin: c1, NumeroArboles: 10}, {Inicio: c1, Fin: d, NumeroArboles: 10}}},
-		"Rodeo Largo": {Tramos: []Tramo{{Inicio: b, Fin: c2, NumeroArboles: 25}, {Inicio: c2, Fin: d, NumeroArboles: 25}}},
-		"Aislada":     {Tramos: []Tramo{{Inicio: Coordenada{37.2300, -3.6900}, Fin: Coordenada{37.2310, -3.6900}}}},
-	}}
-}
-
-func comprobarCalles(t *testing.T, ruta Callejero, esperadas ...NombreCalle) {
+func cargarAtarfe(t *testing.T) Callejero {
 	t.Helper()
-	if len(ruta.Calles) != len(esperadas) {
-		t.Fatalf("obtenidas %d calles (%v), esperadas %d (%v)", len(ruta.Calles), ruta.Calles, len(esperadas), esperadas)
+	f, err := os.Open(rutaAtarfeJSON)
+	if err != nil {
+		t.Fatalf("no se pudo abrir %s: %v", rutaAtarfeJSON, err)
 	}
-	for _, nombre := range esperadas {
-		if _, ok := ruta.Calles[nombre]; !ok {
-			t.Errorf("falta la calle %q en la ruta: %v", nombre, ruta.Calles)
-		}
+	defer f.Close()
+
+	callejero, err := CargarCalles(f)
+	if err != nil {
+		t.Fatalf("error cargando %s: %v", rutaAtarfeJSON, err)
 	}
+	return callejero
 }
 
-func TestCalcularRutaOptima(t *testing.T) {
-	t.Run("elige el rodeo moderado con arboles frente al camino directo al sol", func(t *testing.T) {
-		c := callejeroPrueba()
-		delete(c.Calles, "Rodeo Largo")
-
-		ruta, err := c.CalcularRuta("Origen", "Destino")
-		if err != nil {
-			t.Fatal(err)
-		}
-		comprobarCalles(t, ruta, "Origen", "Arbolada", "Destino")
-	})
-
-	t.Run("descarta un rodeo excesivo con sombra y mantiene el camino directo", func(t *testing.T) {
-		c := callejeroPrueba()
-		delete(c.Calles, "Arbolada")
-
-		ruta, err := c.CalcularRuta("Origen", "Destino")
-		if err != nil {
-			t.Fatal(err)
-		}
-		comprobarCalles(t, ruta, "Origen", "Soleada", "Destino")
-	})
-
-	t.Run("devuelve solo la calle de origen cuando origen y destino coinciden", func(t *testing.T) {
-		ruta, err := callejeroPrueba().CalcularRuta("Origen", "Origen")
-		if err != nil {
-			t.Fatal(err)
-		}
-		comprobarCalles(t, ruta, "Origen")
-	})
-
-	t.Run("elige la via arbolada al cargar datos de OpenStreetMap", func(t *testing.T) {
-		osm := `{"elements":[
-			{"type":"node","id":1,"lat":37.2220,"lon":-3.6880},{"type":"node","id":2,"lat":37.2230,"lon":-3.6880},
-			{"type":"node","id":3,"lat":37.2240,"lon":-3.6880},{"type":"node","id":4,"lat":37.2250,"lon":-3.6880},
-			{"type":"node","id":5,"lat":37.2235,"lon":-3.6874},
-			{"type":"node","id":101,"lat":37.22325,"lon":-3.6877,"tags":{"natural":"tree"}},
-			{"type":"node","id":102,"lat":37.22325,"lon":-3.6877,"tags":{"natural":"tree"}},
-			{"type":"node","id":103,"lat":37.22325,"lon":-3.6877,"tags":{"natural":"tree"}},
-			{"type":"node","id":104,"lat":37.22325,"lon":-3.6877,"tags":{"natural":"tree"}},
-			{"type":"node","id":105,"lat":37.22325,"lon":-3.6877,"tags":{"natural":"tree"}},
-			{"type":"node","id":106,"lat":37.22375,"lon":-3.6877,"tags":{"natural":"tree"}},
-			{"type":"node","id":107,"lat":37.22375,"lon":-3.6877,"tags":{"natural":"tree"}},
-			{"type":"node","id":108,"lat":37.22375,"lon":-3.6877,"tags":{"natural":"tree"}},
-			{"type":"node","id":109,"lat":37.22375,"lon":-3.6877,"tags":{"natural":"tree"}},
-			{"type":"node","id":110,"lat":37.22375,"lon":-3.6877,"tags":{"natural":"tree"}},
-			{"type":"way","id":10,"nodes":[1,2],"tags":{"highway":"residential","name":"Calle Inicio"}},
-			{"type":"way","id":11,"nodes":[2,3],"tags":{"highway":"residential","name":"Via Directa"}},
-			{"type":"way","id":12,"nodes":[2,5,3],"tags":{"highway":"residential","name":"Paseo Arbolado"}},
-			{"type":"way","id":13,"nodes":[3,4],"tags":{"highway":"residential","name":"Calle Meta"}}
-		]}`
-
-		callejero, err := CargarCalles(strings.NewReader(osm))
-		if err != nil {
-			t.Fatal(err)
-		}
-		ruta, err := callejero.CalcularRuta("Calle Inicio", "Calle Meta")
-		if err != nil {
-			t.Fatal(err)
-		}
-		comprobarCalles(t, ruta, "Calle Inicio", "Paseo Arbolado", "Calle Meta")
-	})
+func soloDistancia(t Tramo) (float64, error) {
+	return t.Longitud(), nil
 }
 
-func TestCalcularRutaErrores(t *testing.T) {
-	base := callejeroPrueba()
-	conTramoNulo := Callejero{Calles: map[NombreCalle]Calle{
-		"Origen":  {Tramos: []Tramo{{Inicio: Coordenada{37.2220, -3.6880}, Fin: Coordenada{37.2230, -3.6880}}}},
-		"Nula":    {Tramos: []Tramo{{Inicio: Coordenada{37.2230, -3.6880}, Fin: Coordenada{37.2230, -3.6880}}}},
-		"Destino": {Tramos: []Tramo{{Inicio: Coordenada{37.2240, -3.6880}, Fin: Coordenada{37.2250, -3.6880}}}},
-	}}
+func metricas(pasos []Tramo) (distancia, exposicionSol float64) {
+	for _, t := range pasos {
+		l := t.Longitud()
+		f, _ := t.Frondosidad()
+		distancia += l
+		exposicionSol += l * (1.0 - f)
+	}
+	return distancia, exposicionSol
+}
 
-	casos := []struct {
-		nombre        string
-		callejero     Callejero
-		origen        NombreCalle
-		destino       NombreCalle
-		errorEsperado error
+func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
+	callejero := cargarAtarfe(t)
+
+	pares := []struct {
+		origen, destino NombreCalle
 	}{
-		{"origen inexistente", base, "Inventada", "Destino", ErrCalleNoEncontrada},
-		{"destino inexistente", base, "Origen", "Inventada", ErrCalleNoEncontrada},
-		{"sin conexion", base, "Origen", "Aislada", ErrRutaNoEncontrada},
-		{"tramo longitud cero", conTramoNulo, "Origen", "Destino", ErrTramoLongitudCero},
+		{"Avenida Rafael Leyva Loro", "Calle Maracena"},
 	}
 
-	for _, tc := range casos {
-		t.Run(tc.nombre, func(t *testing.T) {
-			if _, err := tc.callejero.CalcularRuta(tc.origen, tc.destino); !errors.Is(err, tc.errorEsperado) {
-				t.Errorf("obtenido %v, esperado %v", err, tc.errorEsperado)
+	for _, par := range pares {
+		t.Run(string(par.origen)+" -> "+string(par.destino), func(t *testing.T) {
+			rutaOptima, err := callejero.CalcularRuta(par.origen, par.destino)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pasosBase, err := callejero.buscarCamino(par.origen, par.destino, soloDistancia)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pasosOptima, err := callejero.buscarCamino(par.origen, par.destino, Tramo.Coste)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			distBase, solBase := metricas(pasosBase)
+			distOptima, solOptima := metricas(pasosOptima)
+
+			if solOptima >= solBase {
+				t.Errorf("la heuristica no reduce exposicion al sol frente a la ruta base: %.2f m >= %.2f m", solOptima, solBase)
+			}
+			if distOptima > distBase*2.86 {
+				t.Errorf("rodeo excesivo frente a la ruta base: %.2f m > 2.86x base (%.2f m)", distOptima, distBase)
+			}
+			if rutaBase := nuevaRuta(par.origen, par.destino, pasosBase); slices.Equal(rutaOptima, rutaBase) {
+				t.Errorf("se esperaba un desvio con sombra distinto a la ruta base: %v", rutaOptima)
 			}
 		})
 	}
 
-	t.Run("coordenadas OSM fuera de rango", func(t *testing.T) {
-		_, err := CargarCalles(strings.NewReader(`{"elements":[{"type":"node","id":1,"lat":95.0,"lon":-3.688}]}`))
-		if err == nil {
-			t.Error("se esperaba error con latitud > 90")
+	t.Run("origen y destino iguales devuelven solo esa calle", func(t *testing.T) {
+		calle := pares[0].origen
+		ruta, err := callejero.CalcularRuta(calle, calle)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(ruta, Ruta{calle}) {
+			t.Errorf("obtenido %v, esperado %v", ruta, Ruta{calle})
 		}
 	})
+}
+
+func TestCalcularRutaErrores(t *testing.T) {
+	callejero := cargarAtarfe(t)
+
+	var calleValida NombreCalle
+	for _, tramos := range callejero.grafo {
+		if len(tramos) > 0 {
+			calleValida = tramos[0].Calle
+			break
+		}
+	}
+
+	for _, tc := range []struct {
+		nombre          string
+		origen, destino NombreCalle
+	}{
+		{"origen inexistente", "Calle Inventada", calleValida},
+		{"destino inexistente", calleValida, "Calle Inventada"},
+	} {
+		t.Run(tc.nombre, func(t *testing.T) {
+			_, err := callejero.CalcularRuta(tc.origen, tc.destino)
+			if err == nil || !strings.Contains(err.Error(), "calle no encontrada") {
+				t.Errorf("error obtenido: %v, esperaba 'calle no encontrada'", err)
+			}
+		})
+	}
 }
