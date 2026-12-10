@@ -93,8 +93,8 @@ Se decide finalmente utilizar "go test", el cúal además es compatible con todo
 
 Para elegir el Framework, se siguen los siguientes criterios:
 
-- Legibilidad (en caso de empate). Mide el número de líneas de código y las primitivas que se necesitan conocer con cada Framework.
 - Tiempo de Ejecución.
+- Legibilidad (en caso de empate). Mide el número de líneas de código y las primitivas que se necesitan conocer con cada Framework.
 
 Opciones:
 
