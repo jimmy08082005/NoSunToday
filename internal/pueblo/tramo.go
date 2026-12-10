@@ -5,10 +5,9 @@ import (
 	"math"
 )
 
-const densidadSombraCompleta = 0.1
-
-var (
-	ErrTramoLongitudCero  = errors.New("no se puede calcular la frondosidad de un tramo con longitud cero")
+const (
+	densidadSombraCompleta = 0.1
+	factorSombra           = 0.65
 )
 
 type TipoCalle string
@@ -24,6 +23,7 @@ type Edificio struct {
 }
 
 type Tramo struct {
+	Calle         NombreCalle
 	Tipo          TipoCalle
 	NumeroArboles uint
 	Inicio        Coordenada
@@ -38,22 +38,22 @@ func (t Tramo) Longitud() float64 {
 func (t Tramo) Frondosidad() (float64, error) {
 	longitud := t.Longitud()
 	if longitud <= 0 {
-		return 0, ErrTramoLongitudCero
+		return 0, errors.New("no se puede calcular la frondosidad de un tramo con longitud cero")
 	}
-
-	densidad := float64(t.NumeroArboles) / longitud
-	indice := densidad / densidadSombraCompleta
-
-	return math.Min(1.0, indice), nil
+	return math.Min(1.0, (float64(t.NumeroArboles)/longitud)/densidadSombraCompleta), nil
 }
-
-const factorSombra = 0.65
 
 func (t Tramo) Coste() (float64, error) {
 	frondosidad, err := t.Frondosidad()
 	if err != nil {
 		return 0, err
 	}
-
 	return t.Longitud() * (1.0 - factorSombra*frondosidad), nil
+}
+
+func (t Tramo) otroExtremo(desde Coordenada) Coordenada {
+	if desde == t.Fin {
+		return t.Inicio
+	}
+	return t.Fin
 }
