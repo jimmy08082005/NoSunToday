@@ -35,9 +35,9 @@ func CargarCalles(r io.Reader) (Callejero, error) {
 		return Callejero{}, err
 	}
 
-	calles := construirCalles(vias, nodos)
-	asignarArboles(calles, arboles)
-	return Callejero{Calles: calles}, nil
+	tramos := construirTramos(vias, nodos)
+	asignarArboles(tramos, arboles)
+	return NuevoCallejero(tramos), nil
 }
 
 func extraerElementosOSM(elementos []elementoOSM) (map[int64]Coordenada, []Coordenada, []elementoOSM, error) {
@@ -57,7 +57,7 @@ func extraerElementosOSM(elementos []elementoOSM) (map[int64]Coordenada, []Coord
 				arboles = append(arboles, coord)
 			}
 		case "way":
-			if esViaPeatonal(el.Tags) {
+			if tipo := el.Tags["highway"]; tipo != "" && el.Tags["name"] != "" && !viasNoPeatonales[tipo] {
 				vias = append(vias, el)
 			}
 		}
@@ -65,41 +65,31 @@ func extraerElementosOSM(elementos []elementoOSM) (map[int64]Coordenada, []Coord
 	return nodos, arboles, vias, nil
 }
 
-func construirCalles(vias []elementoOSM, nodos map[int64]Coordenada) map[NombreCalle]Calle {
-	calles := make(map[NombreCalle]Calle)
+func construirTramos(vias []elementoOSM, nodos map[int64]Coordenada) []Tramo {
+	var tramos []Tramo
 	for _, via := range vias {
 		nombre := NombreCalle(via.Tags["name"])
 		for i := 1; i < len(via.Nodes); i++ {
 			ini, ok1 := nodos[via.Nodes[i-1]]
 			fin, ok2 := nodos[via.Nodes[i]]
 			if ok1 && ok2 && ini != fin {
-				c := calles[nombre]
-				c.Tramos = append(c.Tramos, Tramo{Inicio: ini, Fin: fin})
-				calles[nombre] = c
+				tramos = append(tramos, Tramo{Calle: nombre, Inicio: ini, Fin: fin})
 			}
 		}
 	}
-	return calles
+	return tramos
 }
 
-func esViaPeatonal(tags map[string]string) bool {
-	tipo := tags["highway"]
-	return tipo != "" && tags["name"] != "" && !viasNoPeatonales[tipo]
-}
-
-func asignarArboles(calles map[NombreCalle]Calle, arboles []Coordenada) {
+func asignarArboles(tramos []Tramo, arboles []Coordenada) {
 	for _, arbol := range arboles {
-		var mejorCalle NombreCalle
 		mejorIdx, minDist := -1, distanciaMaximaArbolMetros
-		for nombre, calle := range calles {
-			for i, tramo := range calle.Tramos {
-				if d := distanciaPuntoASegmento(arbol, tramo.Inicio, tramo.Fin); d <= minDist {
-					minDist, mejorCalle, mejorIdx = d, nombre, i
-				}
+		for i, t := range tramos {
+			if d := distanciaPuntoASegmento(arbol, t.Inicio, t.Fin); d <= minDist {
+				minDist, mejorIdx = d, i
 			}
 		}
 		if mejorIdx != -1 {
-			calles[mejorCalle].Tramos[mejorIdx].NumeroArboles++
+			tramos[mejorIdx].NumeroArboles++
 		}
 	}
 }
