@@ -1,65 +1,80 @@
 package pueblo
 
 import (
-	"errors"
 	"fmt"
 	"math"
 )
 
-var (
-	ErrCalleNoEncontrada = errors.New("la calle indicada no existe o no tiene tramos en el callejero")
-	ErrRutaNoEncontrada   = errors.New("no existe un camino conectado entre la calle de origen y la de destino")
-)
-
-type arista struct {
-	nodo  Coordenada
-	calle NombreCalle
-	tramo Tramo
+func (callejero Callejero) CalcularRuta(origen, destino NombreCalle) (Ruta, error) {
+	pasos, err := callejero.buscarCamino(origen, destino, Tramo.Coste)
+	if err != nil {
+		return nil, err
+	}
+	return nuevaRuta(origen, destino, pasos), nil
 }
 
-func (c Callejero) CalcularRuta(origen, destino NombreCalle) (Callejero, error) {
-	calleOrigen, ok := c.Calles[origen]
-	if !ok || len(calleOrigen.Tramos) == 0 {
-		return Callejero{}, fmt.Errorf("%w: %s", ErrCalleNoEncontrada, origen)
+func (callejero Callejero) buscarCamino(origen, destino NombreCalle, costeTramo func(Tramo) (float64, error)) ([]Tramo, error) {
+	nodosOrigen := callejero.nodosDe(origen)
+	if len(nodosOrigen) == 0 {
+		return nil, fmt.Errorf("calle no encontrada en el callejero: %s", origen)
 	}
-	calleDestino, ok := c.Calles[destino]
-	if !ok || len(calleDestino.Tramos) == 0 {
-		return Callejero{}, fmt.Errorf("%w: %s", ErrCalleNoEncontrada, destino)
+	nodosDestino := callejero.nodosDe(destino)
+	if len(nodosDestino) == 0 {
+		return nil, fmt.Errorf("calle no encontrada en el callejero: %s", destino)
 	}
 	if origen == destino {
-		return Callejero{Calles: map[NombreCalle]Calle{origen: calleOrigen}}, nil
+		return nil, nil
 	}
 
-	grafo := c.grafo()
 	dist := make(map[Coordenada]float64)
-	previo := make(map[Coordenada]arista)
+	previo := make(map[Coordenada]Tramo)
 	visitado := make(map[Coordenada]bool)
-
-	for _, t := range calleOrigen.Tramos {
-		dist[t.Inicio], dist[t.Fin] = 0, 0
+	for p := range nodosOrigen {
+		dist[p] = 0
 	}
 
 	for {
 		actual, ok := siguienteNodo(dist, visitado)
 		if !ok {
-			return Callejero{}, ErrRutaNoEncontrada
+			return nil, fmt.Errorf("no existe ruta entre %s y %s", origen, destino)
 		}
-		if calleDestino.contiene(actual) {
-			return c.reconstruir(origen, destino, actual, previo), nil
+		if nodosDestino[actual] {
+			return reconstruirPasos(actual, previo), nil
 		}
 		visitado[actual] = true
 
-		for _, a := range grafo[actual] {
-			coste, err := a.tramo.Coste()
-			if err != nil {
-				return Callejero{}, err
-			}
-			if d, existe := dist[a.nodo]; !existe || dist[actual]+coste < d {
-				dist[a.nodo] = dist[actual] + coste
-				previo[a.nodo] = arista{nodo: actual, calle: a.calle, tramo: a.tramo}
+		if err := relajarVecinos(actual, callejero.grafo[actual], costeTramo, dist, previo); err != nil {
+			return nil, err
+		}
+	}
+}
+
+func (callejero Callejero) nodosDe(calle NombreCalle) map[Coordenada]bool {
+	nodos := make(map[Coordenada]bool)
+	for _, tramos := range callejero.grafo {
+		for _, t := range tramos {
+			if t.Calle == calle {
+				nodos[t.Inicio] = true
+				nodos[t.Fin] = true
 			}
 		}
 	}
+	return nodos
+}
+
+func relajarVecinos(actual Coordenada, adyacentes []Tramo, costeTramo func(Tramo) (float64, error), dist map[Coordenada]float64, previo map[Coordenada]Tramo) error {
+	for _, t := range adyacentes {
+		coste, err := costeTramo(t)
+		if err != nil {
+			return err
+		}
+		vecino := t.otroExtremo(actual)
+		if d, existe := dist[vecino]; !existe || dist[actual]+coste < d {
+			dist[vecino] = dist[actual] + coste
+			previo[vecino] = t
+		}
+	}
+	return nil
 }
 
 func siguienteNodo(dist map[Coordenada]float64, visitado map[Coordenada]bool) (Coordenada, bool) {
@@ -73,38 +88,18 @@ func siguienteNodo(dist map[Coordenada]float64, visitado map[Coordenada]bool) (C
 	return mejor, !math.IsInf(min, 1)
 }
 
-func (ca Calle) contiene(p Coordenada) bool {
-	for _, t := range ca.Tramos {
-		if t.Inicio == p || t.Fin == p {
-			return true
+func reconstruirPasos(meta Coordenada, previo map[Coordenada]Tramo) []Tramo {
+	var pasos []Tramo
+	for actual := meta; ; {
+		t, ok := previo[actual]
+		if !ok {
+			break
 		}
+		pasos = append(pasos, t)
+		actual = t.otroExtremo(actual)
 	}
-	return false
-}
-
-func (c Callejero) grafo() map[Coordenada][]arista {
-	g := make(map[Coordenada][]arista)
-	for nombre, calle := range c.Calles {
-		for _, t := range calle.Tramos {
-			g[t.Inicio] = append(g[t.Inicio], arista{t.Fin, nombre, t})
-			g[t.Fin] = append(g[t.Fin], arista{t.Inicio, nombre, t})
-		}
+	for i, j := 0, len(pasos)-1; i < j; i, j = i+1, j-1 {
+		pasos[i], pasos[j] = pasos[j], pasos[i]
 	}
-	return g
-}
-
-func (c Callejero) reconstruir(origen, destino NombreCalle, meta Coordenada, previo map[Coordenada]arista) Callejero {
-	calles := make(map[NombreCalle]Calle)
-	for paso, ok := previo[meta]; ok; paso, ok = previo[paso.nodo] {
-		calle := calles[paso.calle]
-		calle.Tramos = append([]Tramo{paso.tramo}, calle.Tramos...)
-		calles[paso.calle] = calle
-	}
-	if _, ok := calles[origen]; !ok {
-		calles[origen] = c.Calles[origen]
-	}
-	if _, ok := calles[destino]; !ok {
-		calles[destino] = c.Calles[destino]
-	}
-	return Callejero{Calles: calles}
+	return pasos
 }
