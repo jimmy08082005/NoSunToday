@@ -69,7 +69,6 @@ La decisión final es utilizar testing directamente para escribir las comparacio
 Para elegir la herramienta para ejecutar los tests, se siguen los siguientes criterios:
 
 - Tiempo de Ejecución.
-- Complejidad de la orden en make test (en caso de empate)
 
 Opciones:
 
@@ -77,17 +76,16 @@ Opciones:
 
 - "Ginkgo -v". El CLI de Ginkgo. Es legible y la información se entiende adecuadamente.
 
-- "gotestsum --format testname ./...". Es parecido a "go test" pero más legible.
 
-Para comprobar y medir el criterio definido, se utiliza "Hyperfine" para calcular el tiempo de ejecución de media tras 20 iteraciones, todas sobre el mismo test "ruta_optima_test.go". Como Ginkgo necesita ciertas modificaciones para ejecutar la herramienta, primero se analizan "go test" y "gotestsum":
-![Captura del tiempo de ejecución de "Go test" y "Gotestsum"](../IMAGENES/justi18.png)
-El tiempo de ejecución de media usando "go test" es de 146.0 ms (como pasaba al medir testing en la biblioteca de aserciones), mientras que con "gotestsum" el tiempo de ejecución es de 150.4 ms. La captura incluso dice que "Go test" es un 1.03 veces más rápida que "gotestsum", pero todavía falta analizar Ginkgo. Esta herramienta necesita de un archivo "puente" para ejecutar el test con el que se han medido las dos anteriores herramientas, por lo que se crea el fichero "pueblo_suite_test.go" que Ginkgo requiere para ejecutar el test.
+Para comprobar y medir el criterio definido, se utiliza "Hyperfine" para calcular el tiempo de ejecución de media tras 20 iteraciones, todas sobre el mismo test "ruta_optima_test.go". Como Ginkgo necesita ciertas modificaciones para ejecutar la herramienta, primero se analizan "go test":
+![Captura del tiempo de ejecución de "Go test"](../IMAGENES/justi18.png)
+El tiempo de ejecución de media usando "go test" es de 146.0 ms (como pasaba al medir testing en la biblioteca de aserciones). Falta analizar Ginkgo. Esta herramienta necesita de un archivo "puente" para ejecutar el test con el que se han medido las dos anteriores herramientas, por lo que se crea el fichero "pueblo_suite_test.go" que Ginkgo requiere para ejecutar el test.
 ![Código del archivo "pueblo_suite_test.go"](../IMAGENES/justi19.png)
 Ahora Gingko podrá ejecutar el mismo test que las otras herramientas, por lo que procedemos a calcular el tiempo de ejecución:
 ![Captura del tiempo de ejecución de Ginkgo](../IMAGENES/justi20.png)
 El tiempo de ejecución de media usando Ginkgo es de 492.8 ms
 
-Se decide finalmente utilizar "go test", el cúal además es compatible con todos los frameworks que se van a ver a continuación. Ginko tarda bastante más y "gotestsum" también tiene un tiempo de ejecución ligeramente superior. Sin embargo, al fijarnos en la desviación vemos que la oscilación en los tiempos entre "go test" y "gotestsum" puede llevar a empates, por lo que teniendo en cuenta el criterio de desempate, la complejidad de la orden en make test, nos lleva a quedarnos con "Go Test". En su forma base, la orden "go test ./..." contiene 13 caracteres frente a la orden "gotestsum ./...", que tiene 15 caracteres, por lo que la orden "go test ./..." es menos compleja y preferible en este caso.
+Se decide finalmente utilizar "go test", el cúal además es compatible con todos los frameworks que se van a ver a continuación. Ginko tarda bastante más, por lo que lo descartamos
 
 ## Framework
 
