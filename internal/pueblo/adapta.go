@@ -22,22 +22,22 @@ type elementoOSM struct {
 	Tags  map[string]string `json:"tags"`
 }
 
-func CargarCalles(r io.Reader) (Callejero, error) {
+func CargarCalles(r io.Reader) (*Callejero, error) {
 	var datos struct {
 		Elements []elementoOSM `json:"elements"`
 	}
 	if err := json.NewDecoder(r).Decode(&datos); err != nil {
-		return Callejero{}, fmt.Errorf("error decodificando JSON de OSM: %w", err)
+		return nil, fmt.Errorf("error decodificando JSON de OSM: %w", err)
 	}
 
 	nodos, arboles, vias, err := extraerElementosOSM(datos.Elements)
 	if err != nil {
-		return Callejero{}, err
+		return nil, err
 	}
 
 	tramos := construirTramos(vias, nodos)
 	asignarArboles(tramos, arboles)
-	return NuevoCallejero(tramos), nil
+	return NuevoCallejero(hacerBidireccionales(tramos))
 }
 
 func extraerElementosOSM(elementos []elementoOSM) (map[int64]Coordenada, []Coordenada, []elementoOSM, error) {
@@ -92,6 +92,16 @@ func asignarArboles(tramos []Tramo, arboles []Coordenada) {
 			tramos[mejorIdx].NumeroArboles++
 		}
 	}
+}
+
+func hacerBidireccionales(tramos []Tramo) []Tramo {
+	bidireccionales := make([]Tramo, 0, len(tramos)*2)
+	for _, t := range tramos {
+		inverso := t
+		inverso.Inicio, inverso.Fin = t.Fin, t.Inicio
+		bidireccionales = append(bidireccionales, t, inverso)
+	}
+	return bidireccionales
 }
 
 func distanciaPuntoASegmento(p, a, b Coordenada) float64 {

@@ -9,7 +9,7 @@ import (
 
 const rutaAtarfeJSON = "../../datos/atarfe.json"
 
-func cargarAtarfe(t *testing.T) Callejero {
+func cargarAtarfe(t *testing.T) *Callejero {
 	t.Helper()
 	f, err := os.Open(rutaAtarfeJSON)
 	if err != nil {
@@ -30,10 +30,9 @@ func soloDistancia(t Tramo) (float64, error) {
 
 func metricas(pasos []Tramo) (distancia, exposicionSol float64) {
 	for _, t := range pasos {
-		l := t.Longitud()
-		f, _ := t.Frondosidad()
-		distancia += l
-		exposicionSol += l * (1.0 - f)
+		distancia += t.Longitud()
+		sol, _ := t.ExposicionSol()
+		exposicionSol += sol
 	}
 	return distancia, exposicionSol
 }

@@ -2,6 +2,8 @@ package pueblo
 
 import "errors"
 
+type NombreCalle string
+
 type Callejero struct {
 	grafo map[Coordenada][]Tramo
 }

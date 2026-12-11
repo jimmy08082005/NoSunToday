@@ -5,7 +5,7 @@ import (
 	"math"
 )
 
-func (callejero Callejero) CalcularRuta(origen, destino NombreCalle) (Ruta, error) {
+func (callejero *Callejero) CalcularRuta(origen, destino NombreCalle) (Ruta, error) {
 	pasos, err := callejero.buscarCamino(origen, destino, Tramo.Coste)
 	if err != nil {
 		return nil, err
@@ -13,7 +13,7 @@ func (callejero Callejero) CalcularRuta(origen, destino NombreCalle) (Ruta, erro
 	return nuevaRuta(origen, destino, pasos), nil
 }
 
-func (callejero Callejero) buscarCamino(origen, destino NombreCalle, costeTramo func(Tramo) (float64, error)) ([]Tramo, error) {
+func (callejero *Callejero) buscarCamino(origen, destino NombreCalle, costeTramo func(Tramo) (float64, error)) ([]Tramo, error) {
 	nodosOrigen := callejero.nodosDe(origen)
 	if len(nodosOrigen) == 0 {
 		return nil, fmt.Errorf("calle no encontrada en el callejero: %s", origen)
@@ -49,7 +49,7 @@ func (callejero Callejero) buscarCamino(origen, destino NombreCalle, costeTramo 
 	}
 }
 
-func (callejero Callejero) nodosDe(calle NombreCalle) map[Coordenada]bool {
+func (callejero *Callejero) nodosDe(calle NombreCalle) map[Coordenada]bool {
 	nodos := make(map[Coordenada]bool)
 	for _, tramos := range callejero.grafo {
 		for _, t := range tramos {
@@ -68,10 +68,9 @@ func relajarVecinos(actual Coordenada, adyacentes []Tramo, costeTramo func(Tramo
 		if err != nil {
 			return err
 		}
-		vecino := t.otroExtremo(actual)
-		if d, existe := dist[vecino]; !existe || dist[actual]+coste < d {
-			dist[vecino] = dist[actual] + coste
-			previo[vecino] = t
+		if d, existe := dist[t.Fin]; !existe || dist[actual]+coste < d {
+			dist[t.Fin] = dist[actual] + coste
+			previo[t.Fin] = t
 		}
 	}
 	return nil
@@ -96,7 +95,7 @@ func reconstruirPasos(meta Coordenada, previo map[Coordenada]Tramo) []Tramo {
 			break
 		}
 		pasos = append(pasos, t)
-		actual = t.otroExtremo(actual)
+		actual = t.Inicio
 	}
 	for i, j := 0, len(pasos)-1; i < j; i, j = i+1, j-1 {
 		pasos[i], pasos[j] = pasos[j], pasos[i]
