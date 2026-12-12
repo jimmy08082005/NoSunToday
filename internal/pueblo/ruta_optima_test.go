@@ -28,13 +28,13 @@ func soloDistancia(t Tramo) (float64, error) {
 	return t.Longitud(), nil
 }
 
-func metricas(pasos []Tramo) (distanciam, exposicionSol float64) {
+func metricas(pasos []Tramo) (distancia, exposicionSol float64) {
 	for _, t := range pasos {
-		distanciam += t.Longitud()
+		distancia += t.Longitud()
 		sol, _ := t.ExposicionSol()
 		exposicionSol += sol
 	}
-	return distanciam, exposicionSol
+	return distancia, exposicionSol
 }
 
 func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
@@ -106,4 +106,63 @@ func TestCalcularRutaErrores(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("calles sin ruta entre ellas", func(t *testing.T) {
+		c1, _ := NuevaCoordenada(37.220, -3.690)
+		c2, _ := NuevaCoordenada(37.221, -3.690)
+		c3, _ := NuevaCoordenada(37.230, -3.680)
+		c4, _ := NuevaCoordenada(37.231, -3.680)
+
+		aislado, err := NuevoCallejero([]Tramo{
+			{Calle: "Calle Norte", Inicio: c1, Fin: c2},
+			{Calle: "Calle Sur", Inicio: c3, Fin: c4},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		_, err = aislado.CalcularRuta("Calle Norte", "Calle Sur")
+		if err == nil || !strings.Contains(err.Error(), "no existe ruta") {
+			t.Errorf("error obtenido: %v, esperaba 'no existe ruta'", err)
+		}
+	})
+}
+
+func TestValidacionesDominio(t *testing.T) {
+	t.Run("callejero sin tramos", func(t *testing.T) {
+		if _, err := NuevoCallejero(nil); err == nil {
+			t.Error("se esperaba error al crear un callejero sin tramos")
+		}
+	})
+
+	for _, tc := range []struct {
+		nombre   string
+		lat, lon float64
+	}{
+		{"latitud menor que -90", -91, 0},
+		{"latitud mayor que 90", 91, 0},
+		{"longitud menor que -180", 0, -181},
+		{"longitud mayor que 180", 0, 181},
+	} {
+		t.Run(tc.nombre, func(t *testing.T) {
+			if _, err := NuevaCoordenada(tc.lat, tc.lon); err == nil {
+				t.Errorf("se esperaba error para (%v, %v)", tc.lat, tc.lon)
+			}
+		})
+	}
+
+	t.Run("tramo de longitud cero", func(t *testing.T) {
+		punto, _ := NuevaCoordenada(37.22, -3.69)
+		tramo := Tramo{Calle: "Calle Cero", Inicio: punto, Fin: punto}
+
+		if _, err := tramo.Frondosidad(); err == nil {
+			t.Error("se esperaba error en Frondosidad con longitud cero")
+		}
+		if _, err := tramo.ExposicionSol(); err == nil {
+			t.Error("se esperaba error en ExposicionSol con longitud cero")
+		}
+		if _, err := tramo.Coste(); err == nil {
+			t.Error("se esperaba error en Coste con longitud cero")
+		}
+	})
 }
