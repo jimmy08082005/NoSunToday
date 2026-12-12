@@ -28,13 +28,13 @@ func soloDistancia(t Tramo) (float64, error) {
 	return t.Longitud(), nil
 }
 
-func metricas(pasos []Tramo) (distancia, exposicionSol float64) {
+func metricas(pasos []Tramo) (distanciam, exposicionSol float64) {
 	for _, t := range pasos {
-		distancia += t.Longitud()
+		distanciam += t.Longitud()
 		sol, _ := t.ExposicionSol()
 		exposicionSol += sol
 	}
-	return distancia, exposicionSol
+	return distanciam, exposicionSol
 }
 
 func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
@@ -90,14 +90,7 @@ func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
 
 func TestCalcularRutaErrores(t *testing.T) {
 	callejero := cargarAtarfe(t)
-
-	var calleValida NombreCalle
-	for _, tramos := range callejero.grafo {
-		if len(tramos) > 0 {
-			calleValida = tramos[0].Calle
-			break
-		}
-	}
+	const calleValida NombreCalle = "Avenida Rafael Leyva Loro"
 
 	for _, tc := range []struct {
 		nombre          string
