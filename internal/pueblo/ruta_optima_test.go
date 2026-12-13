@@ -28,6 +28,7 @@ func soloDistancia(t Tramo) (float64, error) {
 	return t.Longitud(), nil
 }
 
+
 func metricas(pasos []Tramo) (distancia, exposicionSol float64) {
 	for _, t := range pasos {
 		distancia += t.Longitud()
