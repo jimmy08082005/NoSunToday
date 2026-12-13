@@ -93,7 +93,8 @@ Se decide finalmente utilizar testing como el Framework. El tiempo de ejecución
 
 Para elegir la herramienta para ejecutar los tests, se siguen los siguientes criterios:
 
-- Tiempo de Ejecución.
+
+- Tiempo de Ejecución
 
 Opciones:
 
