@@ -24,12 +24,12 @@ func cargarAtarfe(t *testing.T) *Callejero {
 	return callejero
 }
 
-func metricas(pasos []Tramo) (distancia, exposicionSol float64) {
+func metricas(pasos []Tramo) (distanciad, exposicionSol float64) {
 	for _, t := range pasos {
-		distancia += t.Longitud()
+		distanciad += t.Longitud()
 		exposicionSol += t.ExposicionSol()
 	}
-	return distancia, exposicionSol
+	return distanciad, exposicionSol
 }
 
 func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
