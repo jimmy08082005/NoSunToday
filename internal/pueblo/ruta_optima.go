@@ -10,10 +10,10 @@ func (callejero *Callejero) CalcularRuta(origen, destino NombreCalle) (Ruta, err
 	if err != nil {
 		return nil, err
 	}
-	return nuevaRuta(origen, destino, pasos), nil
+	return newRuta(origen, destino, pasos), nil
 }
 
-func (callejero *Callejero) buscarCamino(origen, destino NombreCalle, costeTramo func(Tramo) (float64, error)) ([]Tramo, error) {
+func (callejero *Callejero) buscarCamino(origen, destino NombreCalle, costeTramo func(Tramo) float64) ([]Tramo, error) {
 	nodosOrigen := callejero.nodosDe(origen)
 	if len(nodosOrigen) == 0 {
 		return nil, fmt.Errorf("calle no encontrada en el callejero: %s", origen)
@@ -43,9 +43,7 @@ func (callejero *Callejero) buscarCamino(origen, destino NombreCalle, costeTramo
 		}
 		visitado[actual] = true
 
-		if err := relajarVecinos(actual, callejero.grafo[actual], costeTramo, dist, previo); err != nil {
-			return nil, err
-		}
+		relajarVecinos(actual, callejero.grafo[actual], costeTramo, dist, previo)
 	}
 }
 
@@ -62,18 +60,14 @@ func (callejero *Callejero) nodosDe(calle NombreCalle) map[Coordenada]bool {
 	return nodos
 }
 
-func relajarVecinos(actual Coordenada, adyacentes []Tramo, costeTramo func(Tramo) (float64, error), dist map[Coordenada]float64, previo map[Coordenada]Tramo) error {
+func relajarVecinos(actual Coordenada, adyacentes []Tramo, costeTramo func(Tramo) float64, dist map[Coordenada]float64, previo map[Coordenada]Tramo) {
 	for _, t := range adyacentes {
-		coste, err := costeTramo(t)
-		if err != nil {
-			return err
-		}
+		coste := costeTramo(t)
 		if d, existe := dist[t.Fin]; !existe || dist[actual]+coste < d {
 			dist[t.Fin] = dist[actual] + coste
 			previo[t.Fin] = t
 		}
 	}
-	return nil
 }
 
 func siguienteNodo(dist map[Coordenada]float64, visitado map[Coordenada]bool) (Coordenada, bool) {

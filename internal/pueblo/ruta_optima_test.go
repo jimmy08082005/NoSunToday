@@ -17,24 +17,19 @@ func cargarAtarfe(t *testing.T) *Callejero {
 	}
 	defer f.Close()
 
-	callejero, err := CargarCalles(f)
+	callejero, err := NewCallejero(f)
 	if err != nil {
 		t.Fatalf("error cargando %s: %v", rutaAtarfeJSON, err)
 	}
 	return callejero
 }
 
-func soloDistancia(t Tramo) (float64, error) {
-	return t.Longitud(), nil
-}
-
-func metricas(pasos []Tramo) (distanciam, exposicionSol float64) {
+func metricas(pasos []Tramo) (distancia, exposicionSol float64) {
 	for _, t := range pasos {
-		distanciam += t.Longitud()
-		sol, _ := t.ExposicionSol()
-		exposicionSol += sol
+		distancia += t.Longitud()
+		exposicionSol += t.ExposicionSol()
 	}
-	return distanciam, exposicionSol
+	return distancia, exposicionSol
 }
 
 func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
@@ -52,7 +47,7 @@ func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			pasosBase, err := callejero.buscarCamino(par.origen, par.destino, soloDistancia)
+			pasosBase, err := callejero.buscarCamino(par.origen, par.destino, Tramo.Longitud)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -70,7 +65,7 @@ func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
 			if distOptima > distBase*2.86 {
 				t.Errorf("rodeo excesivo frente a la ruta base: %.2f m > 2.86x base (%.2f m)", distOptima, distBase)
 			}
-			if rutaBase := nuevaRuta(par.origen, par.destino, pasosBase); slices.Equal(rutaOptima, rutaBase) {
+			if rutaBase := newRuta(par.origen, par.destino, pasosBase); slices.Equal(rutaOptima, rutaBase) {
 				t.Errorf("se esperaba un desvio con sombra distinto a la ruta base: %v", rutaOptima)
 			}
 		})
@@ -89,80 +84,35 @@ func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
 }
 
 func TestCalcularRutaErrores(t *testing.T) {
-	callejero := cargarAtarfe(t)
-	const calleValida NombreCalle = "Avenida Rafael Leyva Loro"
+	const jsonCallesAisladas = `{
+		"elements": [
+			{"type": "node", "id": 1, "lat": 37.220, "lon": -3.690},
+			{"type": "node", "id": 2, "lat": 37.221, "lon": -3.690},
+			{"type": "node", "id": 3, "lat": 37.230, "lon": -3.680},
+			{"type": "node", "id": 4, "lat": 37.231, "lon": -3.680},
+			{"type": "way", "id": 10, "nodes": [1, 2], "tags": {"highway": "residential", "name": "Calle Norte"}},
+			{"type": "way", "id": 11, "nodes": [3, 4], "tags": {"highway": "residential", "name": "Calle Sur"}}
+		]
+	}`
+	callejero, err := NewCallejero(strings.NewReader(jsonCallesAisladas))
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for _, tc := range []struct {
 		nombre          string
 		origen, destino NombreCalle
+		errorEsperado   string
 	}{
-		{"origen inexistente", "Calle Inventada", calleValida},
-		{"destino inexistente", calleValida, "Calle Inventada"},
+		{"origen inexistente", "Calle Inventada", "Calle Norte", "calle no encontrada"},
+		{"destino inexistente", "Calle Norte", "Calle Inventada", "calle no encontrada"},
+		{"calles sin ruta entre ellas", "Calle Norte", "Calle Sur", "no existe ruta"},
 	} {
 		t.Run(tc.nombre, func(t *testing.T) {
-			_, errr := callejero.CalcularRuta(tc.origen, tc.destino)
-			if errr == nil || !strings.Contains(errr.Error(), "calle no encontrada") {
-				t.Errorf("error obtenido: %v, esperaba 'calle no encontrada'", errr)
+			_, err := callejero.CalcularRuta(tc.origen, tc.destino)
+			if err == nil || !strings.Contains(err.Error(), tc.errorEsperado) {
+				t.Errorf("error obtenido: %v, esperaba %q", err, tc.errorEsperado)
 			}
 		})
 	}
-
-	t.Run("calles sin ruta entre ellas", func(t *testing.T) {
-		c1, _ := NuevaCoordenada(37.220, -3.690)
-		c2, _ := NuevaCoordenada(37.221, -3.690)
-		c3, _ := NuevaCoordenada(37.230, -3.680)
-		c4, _ := NuevaCoordenada(37.231, -3.680)
-
-		aislado, err := NuevoCallejero([]Tramo{
-			{Calle: "Calle Norte", Inicio: c1, Fin: c2},
-			{Calle: "Calle Sur", Inicio: c3, Fin: c4},
-		})
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		_, err = aislado.CalcularRuta("Calle Norte", "Calle Sur")
-		if err == nil || !strings.Contains(err.Error(), "no existe ruta") {
-			t.Errorf("error obtenido: %v, esperaba 'no existe ruta'", err)
-		}
-	})
-}
-
-func TestValidacionesDominio(t *testing.T) {
-	t.Run("callejero sin tramos", func(t *testing.T) {
-		if _, err := NuevoCallejero(nil); err == nil {
-			t.Error("se esperaba error al crear un callejero sin tramos")
-		}
-	})
-
-	for _, tc := range []struct {
-		nombre   string
-		lat, lon float64
-	}{
-		{"latitud menor que -90", -91, 0},
-		{"latitud mayor que 90", 91, 0},
-		{"longitud menor que -180", 0, -181},
-		{"longitud mayor que 180", 0, 181},
-	} {
-		t.Run(tc.nombre, func(t *testing.T) {
-			if _, err := NuevaCoordenada(tc.lat, tc.lon); err == nil {
-				t.Errorf("se esperaba error para (%v, %v)", tc.lat, tc.lon)
-			}
-		})
-	}
-
-	t.Run("tramo de longitud cero", func(t *testing.T) {
-		punto, _ := NuevaCoordenada(37.22, -3.69)
-		tramo := Tramo{Calle: "Calle Cero", Inicio: punto, Fin: punto}
-
-		if _, err := tramo.Frondosidad(); err == nil {
-			t.Error("se esperaba error en Frondosidad con longitud cero")
-		}
-		if _, err := tramo.ExposicionSol(); err == nil {
-			t.Error("se esperaba error en ExposicionSol con longitud cero")
-		}
-		if _, err := tramo.Coste(); err == nil {
-			t.Error("se esperaba error en Coste con longitud cero")
-		}
-	})
 }

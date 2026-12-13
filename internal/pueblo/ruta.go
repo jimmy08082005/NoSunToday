@@ -2,7 +2,7 @@ package pueblo
 
 type Ruta []NombreCalle
 
-func nuevaRuta(origen, destino NombreCalle, pasos []Tramo) Ruta {
+func newRuta(origen, destino NombreCalle, pasos []Tramo) Ruta {
 	ruta := Ruta{origen}
 	for _, t := range pasos {
 		if ruta[len(ruta)-1] != t.Calle {

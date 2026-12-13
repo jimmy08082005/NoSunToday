@@ -1,9 +1,6 @@
 package pueblo
 
-import (
-	"errors"
-	"math"
-)
+import "math"
 
 const (
 	densidadSombraCompleta = 0.1
@@ -35,26 +32,14 @@ func (t Tramo) Longitud() float64 {
 	return t.Inicio.DistanciaA(t.Fin)
 }
 
-func (t Tramo) Frondosidad() (float64, error) {
-	longitud := t.Longitud()
-	if longitud <= 0 {
-		return 0, errors.New("no se puede calcular la frondosidad de un tramo con longitud cero")
-	}
-	return math.Min(1.0, (float64(t.NumeroArboles)/longitud)/densidadSombraCompleta), nil
+func (t Tramo) Frondosidad() float64 {
+	return math.Min(1.0, (float64(t.NumeroArboles)/t.Longitud())/densidadSombraCompleta)
 }
 
-func (t Tramo) ExposicionSol() (float64, error) {
-	frondosidad, err := t.Frondosidad()
-	if err != nil {
-		return 0, err
-	}
-	return t.Longitud() * (1.0 - frondosidad), nil
+func (t Tramo) ExposicionSol() float64 {
+	return t.Longitud() * (1.0 - t.Frondosidad())
 }
 
-func (t Tramo) Coste() (float64, error) {
-	frondosidad, err := t.Frondosidad()
-	if err != nil {
-		return 0, err
-	}
-	return t.Longitud() * (1.0 - factorSombra*frondosidad), nil
+func (t Tramo) Coste() float64 {
+	return t.Longitud() * (1.0 - factorSombra*t.Frondosidad())
 }

@@ -1,9 +1,7 @@
 package pueblo
 
 import (
-	"encoding/json"
 	"fmt"
-	"io"
 	"math"
 )
 
@@ -22,24 +20,6 @@ type elementoOSM struct {
 	Tags  map[string]string `json:"tags"`
 }
 
-func CargarCalles(r io.Reader) (*Callejero, error) {
-	var datos struct {
-		Elements []elementoOSM `json:"elements"`
-	}
-	if err := json.NewDecoder(r).Decode(&datos); err != nil {
-		return nil, fmt.Errorf("error decodificando JSON de OSM: %w", err)
-	}
-
-	nodos, arboles, vias, err := extraerElementosOSM(datos.Elements)
-	if err != nil {
-		return nil, err
-	}
-
-	tramos := construirTramos(vias, nodos)
-	asignarArboles(tramos, arboles)
-	return NuevoCallejero(hacerBidireccionales(tramos))
-}
-
 func extraerElementosOSM(elementos []elementoOSM) (map[int64]Coordenada, []Coordenada, []elementoOSM, error) {
 	nodos := make(map[int64]Coordenada)
 	var arboles []Coordenada
@@ -48,7 +28,7 @@ func extraerElementosOSM(elementos []elementoOSM) (map[int64]Coordenada, []Coord
 	for _, el := range elementos {
 		switch el.Type {
 		case "node":
-			coord, err := NuevaCoordenada(el.Lat, el.Lon)
+			coord, err := NewCoordenada(el.Lat, el.Lon)
 			if err != nil {
 				return nil, nil, nil, fmt.Errorf("nodo OSM %d inválido: %w", el.ID, err)
 			}

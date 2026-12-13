@@ -12,7 +12,7 @@ type Coordenada struct {
 	Longitud float64
 }
 
-func NuevaCoordenada(latitud, longitud float64) (Coordenada, error) {
+func NewCoordenada(latitud, longitud float64) (Coordenada, error) {
 	if math.IsNaN(latitud) || math.IsInf(latitud, 0) || latitud < -90 || latitud > 90 {
 		return Coordenada{}, errors.New("la latitud debe estar entre -90 y 90 grados")
 	}
