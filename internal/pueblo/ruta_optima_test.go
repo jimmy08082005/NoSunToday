@@ -100,9 +100,9 @@ func TestCalcularRutaErrores(t *testing.T) {
 		{"destino inexistente", calleValida, "Calle Inventada"},
 	} {
 		t.Run(tc.nombre, func(t *testing.T) {
-			_, err := callejero.CalcularRuta(tc.origen, tc.destino)
-			if err == nil || !strings.Contains(err.Error(), "calle no encontrada") {
-				t.Errorf("error obtenido: %v, esperaba 'calle no encontrada'", err)
+			_, errr := callejero.CalcularRuta(tc.origen, tc.destino)
+			if errr == nil || !strings.Contains(errr.Error(), "calle no encontrada") {
+				t.Errorf("error obtenido: %v, esperaba 'calle no encontrada'", errr)
 			}
 		})
 	}
