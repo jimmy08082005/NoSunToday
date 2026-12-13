@@ -28,14 +28,13 @@ func soloDistancia(t Tramo) (float64, error) {
 	return t.Longitud(), nil
 }
 
-
-func metricas(pasos []Tramo) (distancia, exposicionSol float64) {
+func metricas(pasos []Tramo) (distanciam, exposicionSol float64) {
 	for _, t := range pasos {
-		distancia += t.Longitud()
+		distanciam += t.Longitud()
 		sol, _ := t.ExposicionSol()
 		exposicionSol += sol
 	}
-	return distancia, exposicionSol
+	return distanciam, exposicionSol
 }
 
 func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
