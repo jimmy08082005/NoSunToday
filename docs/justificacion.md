@@ -64,6 +64,31 @@ Usando Gomega como biblioteca de aserciones podemos observar que el tiempo real 
 
 La decisión final es utilizar testing directamente para escribir las comparaciones. El criterio avala mi decisión, pues tiene el menor tiempo de ejecución de media entre las tres opciones.
 
+## Framework
+
+Para elegir el Framework, se siguen los siguientes criterios:
+
+
+- Tiempo de Ejecución
+
+Opciones:
+
+- Testing. Framework nativo y estándar de Go. Se usa el comando "go test" para ejecutar los ficheros con "_test.go" que incorporan los tests sobre un paquete en específico. Para comprobar el tiempo de ejecución se va a utilizar "Hyperfine" con la herramienta de CLI "go test", la propia herramienta de Testing. Las mediciones se hacen sobre el test "ruta_optima_test.go". El tiempo de ejecución va a ser el mismo que se midió para decidir la biblioteca de aserciones, 146.0 ms - 147.8 ms de media.
+
+- Ginkgo. Es un framework BDD (desarrollo guiado por comportamiento) completo. Tiene su propia herramienta CLI, por lo que usaremos esta herramienta para comparar. Se ha reescrito el test para que haga uso de este Framework, además del fichero "pueblo_suite_test.go" que se necesita para ejecutar el código.
+![Extracto código usando Ginkgo](../IMAGENES/justi21.png)
+Aquí se observa un extracto del código, utilizando describe. En cuanto al tiempo de ejecución:
+![Captura del tiempo de instalación de Ginkgo](../IMAGENES/justi20.png)
+El tiempo de ejecución de media usando Ginkgo es de 492.8 ms
+
+- franela/goblin. Framework minimalista, inspirado en Mocha, que añade sobre Testing. Se reescribe el test usando franela/goblin (no requiere ningún archivo adicional):
+![Extracto código usando franela/goblin](../IMAGENES/justi23.png)
+Aquí se observa un extracto del código, que también usa describe. En cuanto al tiempo de ejecución:
+![Captura del tiempo de instalación de franela/goblin](../IMAGENES/justi24.png)
+El tiempo de ejecución de media usando franela/goblin es de 149.5 ms
+
+Se decide finalmente utilizar testing como el Framework. El tiempo de ejecución de Ginkgo es bastante superior al de testing y el de franela/goblin, aunque ligeramente, también es superior.
+
 ## Herramientas CLI
 
 Para elegir la herramienta para ejecutar los tests, se siguen los siguientes criterios:
@@ -79,39 +104,15 @@ Opciones:
 
 Para comprobar y medir el criterio definido, se utiliza "Hyperfine" para calcular el tiempo de ejecución de media tras 20 iteraciones, todas sobre el mismo test "ruta_optima_test.go". Como Ginkgo necesita ciertas modificaciones para ejecutar la herramienta, primero se analizan "go test":
 ![Captura del tiempo de ejecución de "Go test"](../IMAGENES/justi18.png)
-El tiempo de ejecución de media usando "go test" es de 146.0 ms (como pasaba al medir testing en la biblioteca de aserciones). Falta analizar Ginkgo. Esta herramienta necesita de un archivo "puente" para ejecutar el test con el que se han medido las dos anteriores herramientas, por lo que se crea el fichero "pueblo_suite_test.go" que Ginkgo requiere para ejecutar el test.
+El tiempo de ejecución de media usando "go test" es de 146.0 ms (como pasaba al medir testing en la biblioteca de aserciones). 
+
+Falta analizar Ginkgo. Se utiliza el mismo código que para el framework:
 ![Código del archivo "pueblo_suite_test.go"](../IMAGENES/justi19.png)
 Ahora Gingko podrá ejecutar el mismo test que las otras herramientas, por lo que procedemos a calcular el tiempo de ejecución:
 ![Captura del tiempo de ejecución de Ginkgo](../IMAGENES/justi20.png)
-El tiempo de ejecución de media usando Ginkgo es de 492.8 ms
+El tiempo de ejecución de media usando Ginkgo es de 492.8 ms, el mismo que para el framework.
 
-Se decide finalmente utilizar "go test", el cúal además es compatible con todos los frameworks que se van a ver a continuación. Ginko tarda bastante más, por lo que lo descartamos
-
-## Framework
-
-Para elegir el Framework, se siguen los siguientes criterios:
-
-
-- Tiempo de Ejecución
-- Legibilidad (en caso de empate). Mide el número de líneas de código y las primitivas que se necesitan conocer con cada Framework.
-
-Opciones:
-
-- Testing. Framework nativo y estándar de Go. Se usa el comando "go test" para ejecutar los ficheros con "_test.go" que incorporan los tests sobre un paquete en específico. Para comprobar el tiempo de ejecución se va a utilizar "Hyperfine" con la herramienta "go test" para todas las opciones, puesto que es la herramienta CLI decidida. Las mediciones se hacen sobre el test "ruta_optima_test.go". El tiempo de ejecución va a ser el mismo que se midió para decidir la biblioteca de aserciones y la herramienta CLI, 146.0 ms - 147.8 ms de media.
-
-- Ginkgo. Es un framework BDD (desarrollo guiado por comportamiento) completo. Tiene su propia herramienta CLI como hemos visto anteriormente, aunque para medir los tiempos de ejecución se va a hacer uso de "go test" para comparar en condiciones semejantes. Se ha reescrito el test para que haga uso de este Framework, además del fichero "pueblo_suite_test.go" que se necesita para ejecutar el código.
-![Extracto código usando Ginkgo](../IMAGENES/justi21.png)
-Aquí se observa un extracto del código, utilizando describe. En cuanto al tiempo de ejecución:
-![Captura del tiempo de instalación de Ginkgo](../IMAGENES/justi22.png)
-El tiempo de ejecución de media usando Ginkgo es de 372.4 ms
-
-- franela/goblin. Framework minimalista, inspirado en Mocha, que añade sobre Testing. Se reescribe el test usando franela/goblin (no requiere ningún archivo adicional):
-![Extracto código usando franela/goblin](../IMAGENES/justi23.png)
-Aquí se observa un extracto del código, que también usa describe. En cuanto al tiempo de ejecución:
-![Captura del tiempo de instalación de franela/goblin](../IMAGENES/justi24.png)
-El tiempo de ejecución de media usando franela/goblin es de 149.5 ms
-
-Se decide finalmente utilizar testing como el Framework. El tiempo de ejecución de Ginkgo es bastante superior al de testing y el de franela/goblin, aunque ligeramente, también es superior. Sin embargo, las oscilaciones de tiempo pueden llevar a tiempos de ejecución iguales entre franela/goblin y testing, por lo que se debe definir otro criterio objetivo como desempate. El criterio en este caso es la legibilidad del código, es decir, el número de líneas (cúantas más peor) y el número de primitivas que hay que aprender con cada framework (cúantas más peor). Según este criterio, el test usando testing contiene 241 líneas de código (usando el comando wc -l ruta_optima_test.go), mientras que franela/goblin cuenta con 266 líneas. Además, testing cuenta con 4 primitivas (testing.T, t.Run, t.Fatalf y t.Errorf), mientras que franela/goblin contiene 7 (Goblin(t), g.Describe, g.BeforeEach, g.It, g.Assert, .IsNil, .IsTrue). Como tanto las líneas de código como las primitivas son superiores en franela/goblin, testing será el framework utilizado. Como nota adicional "go test" no escribe en el directorio de fuentes, tan solo en una caché fuera del repositorio (GOCACHE).
+Se decide finalmente utilizar "go test", el cúal además es compatible con todos los frameworks que se van a ver a continuación. Ginko tarda bastante más, por lo que lo descartamos.
 
 
 
