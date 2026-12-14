@@ -170,7 +170,10 @@ Ahora vamos con las imagenes base a las que añadimos Go y Make.
 En cuanto al tamaño de la imagen:
 ![Captura de tamaño ubuntu](../IMAGENES/justi32.png)
 
-- 
+- Debian:
+![Captura de debian](../IMAGENES/justi33.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño debian](../IMAGENES/justi34.png)
 
 
 
