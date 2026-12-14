@@ -1,10 +1,7 @@
-FROM golang:1.27.5-alpine
+FROM cimg/go:1.27.5
 
-RUN apk add --no-cache make \
-    && adduser -D -u 1000 tester
-
-ENV GOCACHE=/tmp/gocache
+ENV GOCACHE=/tmp/gocache \
+    GOPATH=/tmp/go
 
 WORKDIR /app/test
-USER tester
 ENTRYPOINT ["make", "test"]

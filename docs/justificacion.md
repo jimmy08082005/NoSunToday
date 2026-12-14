@@ -148,10 +148,24 @@ Una vez determinados los candidatos, los criterios de elección son los siguient
 
 Se crea por tanto un Dockerfile para cada una de las candidatas y se comprueba que pasen los tests:
 
-- Golang (debian): ![Captura de Golang debian](../IMAGENES/justi25.png)
+- Golang (debian): 
+![Captura de Golang debian](../IMAGENES/justi25.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño Golang debian](../IMAGENES/justi26.png)
+Esta imagen trae más herramientas de las necesarias (como gcc).
+
+- Golang (Alpine):
+![Captura de Golang Alpine](../IMAGENES/justi27.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño Golang Alpine](../IMAGENES/justi28.png)
+Esta herramienta no trae Make, hay que instalarlo aparte.
+
+- cimg/go:
+![Captura de cimg/go](../IMAGENES/justi29.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño cimg/go](../IMAGENES/justi30.png)
 
 - 
-
 
 
 
