@@ -175,6 +175,14 @@ En cuanto al tamaño de la imagen:
 En cuanto al tamaño de la imagen:
 ![Captura de tamaño debian](../IMAGENES/justi34.png)
 
+- Alpine:
+![Captura de Alpine](../IMAGENES/justi35.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño Alpine](../IMAGENES/justi36.png)
+
+Finalmente, después de probar todas, me quedo con la imagen oficial de Golang con su variante Alpine. Es de las imagenes con menor tamaño (contiene lo mínimo) y viene con Go instalado (en la imagen base de Alpine hay que instalarlo aparte). 
+
+
 
 
 

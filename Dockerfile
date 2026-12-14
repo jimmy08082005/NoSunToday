@@ -1,19 +1,18 @@
-FROM debian:latest
-
-SHELL ["/bin/bash", "-eo", "pipefail", "-c"]
+FROM alpine:latest
 
 ARG GO_VERSION=1.27.5
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl make \
-    && curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -xz -C /usr/local \
-    && rm -rf /var/lib/apt/lists/* \
-    && useradd --uid 1000 --create-home tester
+RUN apk add --no-cache make curl ca-certificates \
+    && curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -C /usr/local -xz \
+    && apk del curl
 
-ENV PATH=/usr/local/go/bin:$PATH \
+ENV PATH="/usr/local/go/bin:${PATH}" \
+    CGO_ENABLED=0 \
     GOCACHE=/tmp/gocache \
     GOPATH=/tmp/go
 
+RUN adduser -D -u 1001 testuser
+USER testuser
 WORKDIR /app/test
-USER tester
+
 ENTRYPOINT ["make", "test"]
