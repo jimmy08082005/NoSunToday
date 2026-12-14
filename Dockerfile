@@ -1,18 +1,19 @@
-FROM alpine:latest
+FROM golang:1.27.5-alpine
 
-ARG GO_VERSION=1.27.5
+RUN apk add --no-cache make
 
-RUN apk add --no-cache make curl ca-certificates \
-    && curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -C /usr/local -xz \
-    && apk del curl
-
-ENV PATH="/usr/local/go/bin:${PATH}" \
-    CGO_ENABLED=0 \
+ENV CGO_ENABLED=0 \
+    GOPATH=/home/testuser/go \
+    GOMODCACHE=/home/testuser/go/pkg/mod \
     GOCACHE=/tmp/gocache \
-    GOPATH=/tmp/go
+    HOME=/tmp
 
-RUN adduser -D -u 1001 testuser
+RUN adduser -D -u 1001 testuser \
+    && mkdir -p /app/test /home/testuser/go/pkg/mod /tmp/gocache /tmp/deps \
+    && chown -R testuser:testuser /home/testuser /tmp/gocache /tmp/deps
+
 USER testuser
+
 WORKDIR /app/test
 
 ENTRYPOINT ["make", "test"]
