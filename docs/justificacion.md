@@ -135,8 +135,6 @@ Golang es la única que trae Go y su compilador instalado, por lo que descarto l
 
 - cimg/go
 
-- bellsoft/hardened-go
-
 Estas son las que contenían tags con la última versión, la 1.27.5. 
 
 Después de seguir estos criterios de búsqueda, otra opción plausible es utilizar imagenes de sistemas operativos como debian, alpine o ubuntu, aunque en estos habría que instalar la versión del lenguaje.
@@ -164,6 +162,13 @@ Esta herramienta no trae Make, hay que instalarlo aparte.
 ![Captura de cimg/go](../IMAGENES/justi29.png)
 En cuanto al tamaño de la imagen:
 ![Captura de tamaño cimg/go](../IMAGENES/justi30.png)
+
+Ahora vamos con las imagenes base a las que añadimos Go y Make.
+
+- Ubuntu:
+![Captura de ubuntu](../IMAGENES/justi31.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño ubuntu](../IMAGENES/justi32.png)
 
 - 
 
