@@ -115,6 +115,43 @@ El tiempo de ejecución de media usando Ginkgo es de 492.8 ms, el mismo que para
 
 Se decide finalmente utilizar "go test", el cúal además es compatible con todos los frameworks que se van a ver a continuación. Ginko tarda bastante más, por lo que lo descartamos.
 
+## Contenedores
+
+Para la imagen que voy a usar en mi proyecto, voy a seguir los siguientes criterios de búsqueda:
+
+- Imagenes oficiales o verificadas. 
+- Imagenes que traigan el lenguaje instalado (Go) en su última versión
+- Imagenes estables y mantenidas
+
+Para buscar la imagen que pasará los tests, miro en Docker Hub las diferentes imagenes. Introduzco en el buscador el término "go" y filtro por "Docker Official Image", pues son las imágenes oficiales. Aparecen 3:
+
+- Golang
+
+- Caddy
+
+- Krakend
+
+Golang es la única que trae Go y su compilador instalado, por lo que descarto las otras dos. También existen dos variantes de Golang, una basada en Alpine y la otra basada en Debian. También, buscando imágenes con el filtro "Verified Publisher", he encontrado las siguientes con Go instalado en su última versión:
+
+- cimg/go
+
+- bellsoft/hardened-go
+
+Estas son las que contenían tags con la última versión, la 1.27.5. 
+
+Después de seguir estos criterios de búsqueda, otra opción plausible es utilizar imagenes de sistemas operativos como debian, alpine o ubuntu, aunque en estos habría que instalar la versión del lenguaje.
+
+Una vez determinados los candidatos, los criterios de elección son los siguientes:
+
+- Tamaño de la imagen
+- Minimas herramientas posibles para la ejecución de los tests. En mi caso, no utilizo bibliotecas externas como herramientas de tests, por lo que con instalar Go basta. Lo único que habría que tener disponible es el task runner, que en mi caso es Make.
+
+Se crea por tanto un Dockerfile para cada una de las candidatas y se comprueba que pasen los tests:
+
+- Golang (debian): ![Captura de Golang debian](../IMAGENES/justi25.png)
+
+- 
+
 
 
 
