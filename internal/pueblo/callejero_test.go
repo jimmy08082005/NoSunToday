@@ -24,12 +24,12 @@ func cargarAtarfe(t *testing.T) *Callejero {
 	return callejero
 }
 
-func metricas(pasos []Tramo) (distanciad, exposicionSol float64) {
+func metricas(pasos []Tramo) (distancia, exposicionSol float64) {
 	for _, t := range pasos {
-		distanciad += t.Longitud()
+		distancia += t.Longitud()
 		exposicionSol += t.ExposicionSol()
 	}
-	return distanciad, exposicionSol
+	return distancia, exposicionSol
 }
 
 func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
@@ -65,20 +65,20 @@ func TestCalcularRutaConDatosDeAtarfe(t *testing.T) {
 			if distOptima > distBase*2.86 {
 				t.Errorf("rodeo excesivo frente a la ruta base: %.2f m > 2.86x base (%.2f m)", distOptima, distBase)
 			}
-			if rutaBase := newRuta(par.origen, par.destino, pasosBase); slices.Equal(rutaOptima, rutaBase) {
+			if slices.Equal(rutaOptima, nombresDeCalles(pasosBase)) {
 				t.Errorf("se esperaba un desvio con sombra distinto a la ruta base: %v", rutaOptima)
 			}
 		})
 	}
 
-	t.Run("origen y destino iguales devuelven solo esa calle", func(t *testing.T) {
+	t.Run("origen y destino iguales devuelven ruta vacia", func(t *testing.T) {
 		calle := pares[0].origen
 		ruta, err := callejero.CalcularRuta(calle, calle)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !slices.Equal(ruta, Ruta{calle}) {
-			t.Errorf("obtenido %v, esperado %v", ruta, Ruta{calle})
+		if len(ruta) != 0 {
+			t.Errorf("obtenido %v, se esperaba ruta vacia", ruta)
 		}
 	})
 }
