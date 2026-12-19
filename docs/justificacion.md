@@ -115,6 +115,81 @@ El tiempo de ejecución de media usando Ginkgo es de 492.8 ms, el mismo que para
 
 Se decide finalmente utilizar "go test", el cúal además es compatible con todos los frameworks que se van a ver a continuación. Ginko tarda bastante más, por lo que lo descartamos.
 
+## Contenedores
+
+Para la imagen que voy a usar en mi proyecto, voy a seguir los siguientes criterios de búsqueda:
+
+- Imagenes oficiales o verificadas. 
+- Imagenes que traigan el lenguaje instalado (Go) en su última versión
+- Imagenes estables y mantenidas
+
+Para buscar la imagen que pasará los tests, miro en Docker Hub las diferentes imagenes. Introduzco en el buscador el término "go" y filtro por "Docker Official Image", pues son las imágenes oficiales. Aparecen 3:
+
+- Golang
+
+- Caddy
+
+- Krakend
+
+Golang es la única que trae Go y su compilador instalado, por lo que descarto las otras dos. También existen dos variantes de Golang, una basada en Alpine y la otra basada en Debian. También, buscando imágenes con el filtro "Verified Publisher", he encontrado las siguientes con Go instalado en su última versión:
+
+- cimg/go
+
+Estas son las que contenían tags con la última versión.
+
+Después de seguir estos criterios de búsqueda, otra opción plausible es utilizar imagenes de sistemas operativos como debian, alpine o ubuntu, aunque en estos habría que instalar la versión del lenguaje.
+
+Una vez determinados los candidatos, los criterios de elección son los siguientes:
+
+
+- Minimas herramientas posibles para la ejecución de los tests. En mi caso, no utilizo bibliotecas externas como herramientas de tests, por lo que con instalar Go basta. Lo único que habría que tener disponible es el task runner, que en mi caso es Make.
+- Tiempo que tarda la imagen en instalarse en GitHub Actions y en pasar los tests allí.
+- Tamaño de la imagen.
+
+Se crea por tanto un Dockerfile para cada una de las candidatas y se comprueba que pasen los tests:
+
+- Golang (debian): 
+![Captura de Golang debian](../IMAGENES/justi25.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño Golang debian](../IMAGENES/justi26.png)
+Esta imagen trae más herramientas de las necesarias (como gcc).
+
+- Golang (Alpine):
+![Captura de Golang Alpine](../IMAGENES/justi27.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño Golang Alpine](../IMAGENES/justi28.png)
+Esta herramienta no trae Make, hay que instalarlo aparte.
+
+- cimg/go:
+![Captura de cimg/go](../IMAGENES/justi29.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño cimg/go](../IMAGENES/justi30.png)
+
+Ahora vamos con las imagenes base a las que añadimos Go y Make.
+
+- Ubuntu:
+![Captura de ubuntu](../IMAGENES/justi31.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño ubuntu](../IMAGENES/justi32.png)
+
+- Debian:
+![Captura de debian](../IMAGENES/justi33.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño debian](../IMAGENES/justi34.png)
+
+- Alpine:
+![Captura de Alpine](../IMAGENES/justi35.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño Alpine](../IMAGENES/justi36.png)
+
+Comparando los tamaños de las imagenes en local (tanto Disk Usage como Content Size), tanto la imagen de Golang Alpine como la base de Alpine son las que menor tamaño tienen, sin embargo las diferencias entre ellas son muy pequeñas para decantarse por una u otra, por lo que se mide a continuación el tamaño en Docker Hub y el tiempo de instalación y ejecución de tests en GitHub Actions:
+
+![Captura de tamaños de DockerHub](../IMAGENES/justi37.png)
+
+![Captura de tiempos en GitHub Actions](../IMAGENES/justi38.png)
+
+Nuevamente se observa como los tamaños de la imagen base de Alpine y Golang Alpine son los más bajos, pero es en Golang Alpine dónde el tiempo de instalación y ejecución de tests es más bajo (17.1 s frente a 20.08 s de la imagen base de Alpine), por lo que finalmente me decantó por utilizar Golang Alpine.
+
 
 
 
