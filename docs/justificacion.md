@@ -143,6 +143,7 @@ Una vez determinados los candidatos, los criterios de elección son los siguient
 
 - Tamaño de la imagen
 - Minimas herramientas posibles para la ejecución de los tests. En mi caso, no utilizo bibliotecas externas como herramientas de tests, por lo que con instalar Go basta. Lo único que habría que tener disponible es el task runner, que en mi caso es Make.
+- Tiempo que tarda la imagen en instalarse en GitHub Actions y en pasar los tests allí.
 
 Se crea por tanto un Dockerfile para cada una de las candidatas y se comprueba que pasen los tests:
 
@@ -180,7 +181,13 @@ En cuanto al tamaño de la imagen:
 En cuanto al tamaño de la imagen:
 ![Captura de tamaño Alpine](../IMAGENES/justi36.png)
 
-Finalmente, después de probar todas, me quedo con la imagen oficial de Golang con su variante Alpine. Es de las imagenes con menor tamaño (contiene lo mínimo) y viene con Go instalado (en la imagen base de Alpine hay que instalarlo aparte).
+Comparando los tamaños de las imagenes en local (tanto Disk Usage como Content Size), tanto la imagen de Golang Alpine como la base de Alpine son las que menor tamaño tienen, sin embargo las diferencias entre ellas son muy pequeñas para decantarse por una u otra, por lo que se mide a continuación el tamaño en Docker Hub y el tiempo de instalación y ejecución de tests en GitHub Actions:
+
+![Captura de tamaños de DockerHub](../IMAGENES/justi37.png)
+
+![Captura de tiempos en GitHub Actions](../IMAGENES/justi38.png)
+
+Nuevamente se observa como los tamaños de la imagen base de Alpine y Golang Alpine son los más bajos, pero es en Golang Alpine dónde el tiempo de instalación y ejecución de tests es más bajo (17.1 s frente a 20.08 s de la imagen base de Alpine), por lo que finalmente me decantó por utilizar Golang Alpine.
 
 
 
