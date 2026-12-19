@@ -141,6 +141,7 @@ Después de seguir estos criterios de búsqueda, otra opción plausible es utili
 
 Una vez determinados los candidatos, los criterios de elección son los siguientes:
 
+
 - Tamaño de la imagen
 - Minimas herramientas posibles para la ejecución de los tests. En mi caso, no utilizo bibliotecas externas como herramientas de tests, por lo que con instalar Go basta. Lo único que habría que tener disponible es el task runner, que en mi caso es Make.
 - Tiempo que tarda la imagen en instalarse en GitHub Actions y en pasar los tests allí.
