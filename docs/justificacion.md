@@ -135,7 +135,7 @@ Golang es la única que trae Go y su compilador instalado, por lo que descarto l
 
 - cimg/go
 
-Estas son las que contenían tags con la última versión, la 1.27.5. 
+Estas son las que contenían tags con la última versión.
 
 Después de seguir estos criterios de búsqueda, otra opción plausible es utilizar imagenes de sistemas operativos como debian, alpine o ubuntu, aunque en estos habría que instalar la versión del lenguaje.
 
@@ -180,7 +180,7 @@ En cuanto al tamaño de la imagen:
 En cuanto al tamaño de la imagen:
 ![Captura de tamaño Alpine](../IMAGENES/justi36.png)
 
-Finalmente, después de probar todas, me quedo con la imagen oficial de Golang con su variante Alpine. Es de las imagenes con menor tamaño (contiene lo mínimo) y viene con Go instalado (en la imagen base de Alpine hay que instalarlo aparte). 
+Finalmente, después de probar todas, me quedo con la imagen oficial de Golang con su variante Alpine. Es de las imagenes con menor tamaño (contiene lo mínimo) y viene con Go instalado (en la imagen base de Alpine hay que instalarlo aparte).
 
 
 
