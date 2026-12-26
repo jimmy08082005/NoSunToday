@@ -193,6 +193,10 @@ Comparando los tamaños de las imagenes en local (tanto Disk Usage como Content 
 
 ![Captura de tiempos en GitHub Actions](../IMAGENES/justi38.png)
 
+![Captura de tamaños de DockerHub nuevos](../IMAGENES/justi44.png)
+
+![Captura de tiempos en GitHub Actions nuevos](../IMAGENES/justi45.png)
+
 Nuevamente se observa como los tamaños de la imagen base de Alpine y Golang Alpine son los más bajos, pero es en Golang Alpine dónde el tiempo de instalación y ejecución de tests es más bajo (17.1 s frente a 20.08 s de la imagen base de Alpine), por lo que finalmente me decantó por utilizar Golang Alpine.
 
 
