@@ -1,12 +1,13 @@
-FROM golang:tip-alpine
+FROM openeuler/go:latest
 
-RUN apk upgrade --no-cache \
-    && apk add --no-cache make \
-    && adduser -D testuser
+RUN dnf -y upgrade \
+    && dnf -y install --setopt=install_weak_deps=False make \
+    && dnf clean all \
+    && rm -rf /var/cache/dnf
 
 ENV HOME=/tmp
 
-USER testuser
+USER 10000:10000
 WORKDIR /app/test
 
 ENTRYPOINT ["make", "test"]

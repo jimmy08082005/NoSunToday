@@ -155,7 +155,10 @@ En cuanto al tamaño de la imagen:
 ![Captura de tamaño Golang Alpine](../IMAGENES/justi28.png)
 Esta herramienta no trae Make, hay que instalarlo aparte.
 
-- Golang (-tip):
+- Golang (-tip Alpine):
+![Captura de Golang Alpine -tip](../IMAGENES/justi41.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño Golang Alpine -tip](../IMAGENES/justi40.png)
 
 - cimg/go:
 ![Captura de cimg/go](../IMAGENES/justi29.png)
