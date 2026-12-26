@@ -166,7 +166,9 @@ En cuanto al tamaño de la imagen:
 ![Captura de tamaño cimg/go](../IMAGENES/justi30.png)
 
 - openeuler/go:
-
+![Captura de openeuler/go](../IMAGENES/justi42.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño openeuler/go](../IMAGENES/justi43.png)
 
 Ahora vamos con las imagenes base a las que añadimos Go y Make.
 
