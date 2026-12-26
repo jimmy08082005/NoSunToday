@@ -1,4 +1,4 @@
-FROM golang:alpine
+FROM golang:tip-alpine
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache make \

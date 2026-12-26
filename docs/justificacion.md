@@ -123,11 +123,15 @@ Para la imagen que voy a usar en mi proyecto, voy a seguir los siguientes criter
 - Imagenes que traigan el lenguaje instalado (Go) en su última versión
 - Imagenes estables y mantenidas
 
-Para buscar la imagen que pasará los tests, miro en Docker Hub las diferentes imagenes. Introduzco en el buscador el término "go" y filtro por "Docker Official Image", pues son las imágenes oficiales. Golang es la única que trae Go y su compilador instalado, por lo que descarto las otras. También existen dos variantes de Golang, una basada en Alpine y la otra basada en Debian. También, buscando imágenes con el filtro "Verified Publisher", he encontrado las siguientes con Go instalado en su última versión:
+Para buscar la imagen que pasará los tests, miro en Docker Hub las diferentes imagenes. Introduzco en el buscador el término "go" y filtro por "Docker Official Image", pues son las imágenes oficiales. Golang es la única que trae Go y su compilador instalado, por lo que descarto las otras. También existen diversas variantes de Golang, vamos a considerar una basada en Alpine, otra basada en Debian y una de desarrollo (-tip). También, buscando imágenes con el filtro "Verified Publisher", he encontrado las siguientes con Go instalado en su última versión:
 
 - cimg/go
 
 Estas son las que contenían tags con la última versión.
+
+Por último existen imagenes open source, que aplicando el filtro se ha encontrado la siguiente candidata:
+
+- openeuler/go
 
 Después de seguir estos criterios de búsqueda, otra opción plausible es utilizar imagenes de sistemas operativos como debian, alpine o ubuntu, aunque en estos habría que instalar la versión del lenguaje.
 
@@ -151,10 +155,15 @@ En cuanto al tamaño de la imagen:
 ![Captura de tamaño Golang Alpine](../IMAGENES/justi28.png)
 Esta herramienta no trae Make, hay que instalarlo aparte.
 
+- Golang (-tip):
+
 - cimg/go:
 ![Captura de cimg/go](../IMAGENES/justi29.png)
 En cuanto al tamaño de la imagen:
 ![Captura de tamaño cimg/go](../IMAGENES/justi30.png)
+
+- openeuler/go:
+
 
 Ahora vamos con las imagenes base a las que añadimos Go y Make.
 
