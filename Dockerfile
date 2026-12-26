@@ -1,6 +1,7 @@
 FROM golang:alpine
 
-RUN apk add --no-cache make \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache make \
     && adduser -D testuser
 
 ENV HOME=/tmp
