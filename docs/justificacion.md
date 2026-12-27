@@ -232,7 +232,15 @@ Se han encontrado los siguientes candidatos que cumplen con estos criterios de b
 
 - Google Cloud Build: plan gratuito, YAML como DSL y es compatible tanto con Github como con Checks API
 
-Después de determinar los candidatos, 
+Después de determinar los candidatos, se establecen los criterios de selección. Nos vamos a quedar con los tres mejores sistemas para cada una de las tres versiones de go en las que vamos a ejecutar los tests (una estable, una de desarrollo y una LTS, la que este en go.mod):
+
+- Tiempo de ejecución de Tests
+
+- Tiempo del setup (todo lo que no sea la ejecución de los tests)
+
+Definidos los criterios de selección, probamos en cada uno de los sistemas para cada una de las tres versiones:
+
+- Github Actions:
 
 
 
