@@ -28,7 +28,7 @@ jobs:
           name: Descargar imagen Go desde go.mod
           command: docker pull golang:$(awk '/^go /{print $2}' go.mod)
       - run:
-          name: Ejecutar tests
+          name: Ejecutar testss
           command: docker run --rm -v "$PWD":/app -w /app golang:$(awk '/^go /{print $2}' go.mod) make test
 
 workflows:
