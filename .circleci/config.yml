@@ -19,7 +19,7 @@ jobs:
           name: Ejecutar tests
           command: make test
 
-  minima-gomod:
+  gomod:
     machine:
       image: ubuntu-2404:current
     steps:
@@ -36,4 +36,4 @@ workflows:
     jobs:
       - estable-docker
       - dev-tip
-      - minima-gomod
+      - gomod
