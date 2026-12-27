@@ -259,6 +259,25 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
 
     El tiempo de ejecución de tests es 9 s y de setup 2 s
 
+- CircleCI:
+ - Versión estable (del contenedor):
+
+    ![Captura de tiempos de versión estable](../IMAGENES/justi49.png)
+
+    El tiempo de ejecución de tests es 9 s y de setup 6 s
+
+ - Versión de desarrollo:
+    
+    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi50.png)
+
+    El tiempo de ejecución de tests es 8 s y de setup 12 s
+ 
+ - Versión LTS: 
+
+    ![Captura de tiempos de versión LTS](../IMAGENES/justi51.png)
+
+    El tiempo de ejecución de tests es 12 s y de setup 7 s
+
     
 
 
