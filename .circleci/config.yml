@@ -1,0 +1,39 @@
+version: 2.1
+
+jobs:
+  estable-docker:
+    docker:
+      - image: jimmy08082005/nosuntoday
+    steps:
+      - checkout
+      - run:
+          name: Ejecutar tests
+          command: make test
+
+  dev-tip:
+    docker:
+      - image: golang:tip
+    steps:
+      - checkout
+      - run:
+          name: Ejecutar tests
+          command: make test
+
+  minima-gomod:
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - run:
+          name: Descargar imagen Go desde go.mod
+          command: docker pull golang:$(awk '/^go /{print $2}' go.mod)
+      - run:
+          name: Ejecutar tests
+          command: docker run --rm -v "$PWD":/app -w /app golang:$(awk '/^go /{print $2}' go.mod) make test
+
+workflows:
+  benchmark-go:
+    jobs:
+      - estable-docker
+      - dev-tip
+      - minima-gomod
