@@ -241,6 +241,25 @@ Después de determinar los candidatos, se establecen los criterios de selección
 Definidos los criterios de selección, probamos en cada uno de los sistemas para cada una de las tres versiones:
 
 - Github Actions:
+ - Versión estable (del contenedor):
+
+    ![Captura de tiempos de versión estable](../IMAGENES/justi46.png)
+
+    El tiempo de ejecución de tests es 11 s y de setup 8 s
+
+ - Versión de desarrollo:
+    
+    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi47.png)
+
+    El tiempo de ejecución de tests es 10 s y de setup 17 s
+ 
+ - Versión LTS: 
+
+    ![Captura de tiempos de versión LTS](../IMAGENES/justi48.png)
+
+    El tiempo de ejecución de tests es 9 s y de setup 2 s
+
+    
 
 
 
