@@ -208,6 +208,32 @@ Comparando los tamaños de las imagenes en local (tanto Disk Usage como Content 
 
 Nuevamente se observa como los tamaños de la imagen base de Alpine y Golang Alpine son los más bajos, pero es en Golang Alpine dónde el tiempo de instalación y ejecución de tests es más bajo (17.1 s frente a 20.08 s de la imagen base de Alpine), por lo que finalmente me decantó por utilizar Golang Alpine.
 
+## Sistemas de Integración Continua
+
+Primero comenzamos buscando candidatos para el sistema de integración continua encargado de ejecutar los tests cuando haya modificaciones en el código. Para ello, se establecen los siguientes criterios de búsqueda:
+
+- Sistema que ofrezca un servicio totalmente gratuito o al menos "Freemium"
+
+- Sistema que contenga un DSL para la configuración de la Infraestructura Virtual
+
+- Sistema que se pueda conectar a GitHub (se activa automáticamente al hacer push en mi repositorio)
+
+- Sistema que sea compatible con Checks API
+
+Se han encontrado los siguientes candidatos que cumplen con estos criterios de búsqueda:
+
+- GitHub Actions: se menciona en el guión como posible candidato. Es nativo de Github y claramente compatible con Checks API
+
+- CircleCI: también mencionado en el guión. Se integra bien con Github y es compatible con Checks API
+
+- Semaphore CI: el otro que destaca en el guión. Cumple como los otros candidatos
+
+- Cirrus CI: tiene plan gratuito, su DSL es YAML, se puede conectar a Github y usa de forma nativa Checks API
+
+- Google Cloud Build: plan gratuito, YAML como DSL y es compatible tanto con Github como con Checks API
+
+Después de determinar los candidatos, 
+
 
 
 
