@@ -230,7 +230,7 @@ Se han encontrado los siguientes candidatos que cumplen con estos criterios de b
 
 - Harness: tiene plan gratuito, su DSL es YAML, se puede conectar a Github y es compatible con Checks API
 
-- Google Cloud Build: plan gratuito, YAML como DSL y es compatible tanto con Github como con Checks API
+- AppVeyor: plan gratuito, YAML como DSL y es compatible tanto con Github como con Checks API
 
 Después de determinar los candidatos, se establecen los criterios de selección. Nos vamos a quedar con los tres mejores sistemas para cada una de las tres versiones de go en las que vamos a ejecutar los tests (una estable, una de desarrollo y una LTS, la que este en go.mod):
 

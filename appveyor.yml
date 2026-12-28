@@ -1,0 +1,34 @@
+image: Ubuntu
+
+build: off
+
+environment:
+  matrix:
+    - VARIANTE: estable
+    - VARIANTE: tip
+    - VARIANTE: gomod
+
+install:
+  - sh: |
+      if [ "$VARIANTE" = "estable" ]; then
+        docker pull jimmy08082005/nosuntoday
+      elif [ "$VARIANTE" = "tip" ]; then
+        docker pull golang:tip
+      elif [ "$VARIANTE" = "gomod" ]; then
+        GO_VER=$(awk '/^go /{print $2}' go.mod)
+        docker pull "golang:${GO_VER}"
+      fi
+
+test_script:
+  - sh: |
+      T0=$(date +%s)
+      if [ "$VARIANTE" = "estable" ]; then
+        docker run --rm -v "$APPVEYOR_BUILD_FOLDER":/app/test jimmy08082005/nosuntoday
+      elif [ "$VARIANTE" = "tip" ]; then
+        docker run --rm -v "$APPVEYOR_BUILD_FOLDER":/app -w /app golang:tip make test
+      elif [ "$VARIANTE" = "gomod" ]; then
+        GO_VER=$(awk '/^go /{print $2}' go.mod)
+        docker run --rm -v "$APPVEYOR_BUILD_FOLDER":/app -w /app "golang:${GO_VER}" make test
+      fi
+      T1=$(date +%s)
+      echo "Duracion tests (${VARIANTE}): $((T1 - T0)) s"
