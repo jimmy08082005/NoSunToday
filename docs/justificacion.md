@@ -316,6 +316,25 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
 
     El tiempo de ejecución de tests es 10 s y de setup 16 s
 
+- AppVeyor:
+ - Versión estable (del contenedor):
+
+    ![Captura de tiempos de versión estable](../IMAGENES/justi55.png)
+
+    El tiempo de ejecución de tests es 8 s y de setup 10 s
+
+ - Versión de desarrollo:
+    
+    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi56.png)
+
+    El tiempo de ejecución de tests es 8 s y de setup 15 s
+ 
+ - Versión LTS: 
+
+    ![Captura de tiempos de versión LTS](../IMAGENES/justi57.png)
+
+    El tiempo de ejecución de tests es 10 s y de setup 16 s
+
     
 
 
