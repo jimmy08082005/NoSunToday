@@ -278,6 +278,25 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
 
     El tiempo de ejecución de tests es 12 s y de setup 7 s
 
+- Semaphore CI:
+ - Versión estable (del contenedor):
+
+    ![Captura de tiempos de versión estable](../IMAGENES/justi52.png)
+
+    El tiempo de ejecución de tests es 7 s y de setup 12 s
+
+ - Versión de desarrollo:
+    
+    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi53.png)
+
+    El tiempo de ejecución de tests es 8 s y de setup 15 s
+ 
+ - Versión LTS: 
+
+    ![Captura de tiempos de versión LTS](../IMAGENES/justi54.png)
+
+    El tiempo de ejecución de tests es 6 s y de setup 14 s
+
     
 
 
