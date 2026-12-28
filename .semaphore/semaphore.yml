@@ -3,8 +3,8 @@ name: Benchmark semaphore (3 versiones de Go)
 
 agent:
   machine:
-    type: e1-standard-2
-    os_image: ubuntu2204
+    type: f1-standard-2
+    os_image: ubuntu2404
 
 blocks:
   - name: Tests Go (3 versiones)
@@ -23,7 +23,7 @@ blocks:
             - docker pull golang:tip
             - docker run --rm -v "$PWD":/app -w /app golang:tip make test
 
-        - name: LTS (go.mod)
+        - name: Mínima (go.mod)
           commands:
             - checkout
             - docker pull golang:$(awk '/^go /{print $2}' go.mod)
