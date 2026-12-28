@@ -228,7 +228,7 @@ Se han encontrado los siguientes candidatos que cumplen con estos criterios de b
 
 - Semaphore CI: el otro que destaca en el guión. Cumple como los otros candidatos
 
-- Cirrus CI: tiene plan gratuito, su DSL es YAML, se puede conectar a Github y usa de forma nativa Checks API
+- Harness: tiene plan gratuito, su DSL es YAML, se puede conectar a Github y es compatible con Checks API
 
 - Google Cloud Build: plan gratuito, YAML como DSL y es compatible tanto con Github como con Checks API
 
@@ -296,6 +296,25 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
     ![Captura de tiempos de versión LTS](../IMAGENES/justi54.png)
 
     El tiempo de ejecución de tests es 6 s y de setup 14 s
+
+- Harness:
+ - Versión estable (del contenedor):
+
+    ![Captura de tiempos de versión estable](../IMAGENES/justi55.png)
+
+    El tiempo de ejecución de tests es 8 s y de setup 10 s
+
+ - Versión de desarrollo:
+    
+    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi56.png)
+
+    El tiempo de ejecución de tests es 8 s y de setup 15 s
+ 
+ - Versión LTS: 
+
+    ![Captura de tiempos de versión LTS](../IMAGENES/justi57.png)
+
+    El tiempo de ejecución de tests es 10 s y de setup 16 s
 
     
 
