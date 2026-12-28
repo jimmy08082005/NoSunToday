@@ -1,7 +1,7 @@
 pipeline:
   id: Benchmark
   name: Benchmark
-  description: Ejecuta make test sobre el repositorio.
+  description: Ejecuta make test con distintas versiones de Go.
   tags:
     ai_generated: ""
   clone:
@@ -12,15 +12,66 @@ pipeline:
       type: branch
       name: Objetivo-6
   stages:
-    - id: test
-      name: Test
-      runtime: cloud
-      platform:
-        os: linux
-        arch: amd64
-      steps:
-        - id: make_test
-          run-test:
-            script: make test
-            intelligence:
-              disabled: false
+    - parallel:
+        stages:
+          - id: estable_docker
+            name: Estable (Docker Obj 5)
+            runtime: cloud
+            platform:
+              os: linux
+              arch: amd64
+            steps:
+              - id: pull_estable
+                name: Descargar imagen Obj 5
+                run-test:
+                  script: docker pull jimmy08082005/nosuntoday
+                  intelligence:
+                    disabled: true
+              - id: test_estable
+                name: Ejecutar tests
+                run-test:
+                  script: docker run --rm -v "$PWD":/app/test jimmy08082005/nosuntoday
+                  intelligence:
+                    disabled: true
+
+          - id: dev_tip
+            name: Desarrollo (golang:tip)
+            runtime: cloud
+            platform:
+              os: linux
+              arch: amd64
+            steps:
+              - id: pull_tip
+                name: Descargar golang:tip
+                run-test:
+                  script: docker pull golang:tip
+                  intelligence:
+                    disabled: true
+              - id: test_tip
+                name: Ejecutar tests
+                run-test:
+                  script: docker run --rm -v "$PWD":/app -w /app golang:tip make test
+                  intelligence:
+                    disabled: true
+
+          - id: minima_gomod
+            name: Mínima (go.mod)
+            runtime: cloud
+            platform:
+              os: linux
+              arch: amd64
+            steps:
+              - id: pull_gomod
+                name: Descargar imagen Go desde go.mod
+                run-test:
+                  script: |
+                    docker pull "golang:$(awk '/^go /{print $2}' go.mod)"
+                  intelligence:
+                    disabled: true
+              - id: test_gomod
+                name: Ejecutar tests
+                run-test:
+                  script: |
+                    docker run --rm -v "$PWD":/app -w /app "golang:$(awk '/^go /{print $2}' go.mod)" make test
+                  intelligence:
+                    disabled: true
