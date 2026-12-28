@@ -1,0 +1,30 @@
+version: v1.0
+name: Benchmark Semaphore (3 versiones de Go)
+
+agent:
+  machine:
+    type: e1-standard-2
+    os_image: ubuntu2204
+
+blocks:
+  - name: Tests Go (3 versiones)
+    dependencies: []
+    task:
+      jobs:
+        - name: Estable (Docker Obj 5)
+          commands:
+            - checkout
+            - docker pull jimmy08082005/nosuntoday
+            - docker run --rm -v "$PWD":/app/test jimmy08082005/nosuntoday
+
+        - name: Desarrollo (golang:tip)
+          commands:
+            - checkout
+            - docker pull golang:tip
+            - docker run --rm -v "$PWD":/app -w /app golang:tip make test
+
+        - name: LTS (go.mod)
+          commands:
+            - checkout
+            - docker pull golang:$(awk '/^go /{print $2}' go.mod)
+            - docker run --rm -v "$PWD":/app -w /app golang:$(awk '/^go /{print $2}' go.mod) make test
