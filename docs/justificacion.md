@@ -336,7 +336,7 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
     El tiempo de ejecución de tests es 30 s y de setup 35 s
 
 
-Analizados todos los sistemas, según los tiempos medidos se decide finalmente por utilizar Circle CI para testear la versión estable de mi contenedor (1.27) pues tiene los tiempos más bajos en su totalidad. Para la versión de desarrollo se va a utilizar Semaphore pues es la que tiene tiempos más abajos (sin contar Circle CI puesto que ya la vamos a usar para la versión estable) y por último para la versión antigua más estable (fijada en go.mod, la versión 1.26) se va a utilizar Github Actions.
+Ahora que ya se han analizado todos los sistemas, según los tiempos medidos se decide finalmente por utilizar Circle CI para testear la versión estable de mi contenedor (1.27) pues tiene los tiempos más bajos en su totalidad. Para la versión de desarrollo se va a utilizar Semaphore pues es la que tiene tiempos más abajos (sin contar Circle CI puesto que ya la vamos a usar para la versión estable) y por último para la versión antigua más estable (fijada en go.mod, la versión 1.26) se va a utilizar Github Actions.
 
     
 
