@@ -1,0 +1,19 @@
+version: v1.0
+name: CI - Desarrollo (golang:tip)
+
+agent:
+  machine:
+    type: f1-standard-2
+    os_image: ubuntu2404
+
+blocks:
+  - name: Tests con golang:tip
+    task:
+      prologue:
+        commands:
+          - checkout
+          - docker pull golang:tip
+      jobs:
+        - name: Ejecutar tests
+          commands:
+            - docker run --rm -v "$PWD":/app -w /app golang:tip make test

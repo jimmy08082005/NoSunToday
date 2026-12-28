@@ -319,21 +319,24 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
 - AppVeyor:
  - Versión estable (del contenedor):
 
-    ![Captura de tiempos de versión estable](../IMAGENES/justi55.png)
+    ![Captura de tiempos de versión estable](../IMAGENES/justi58.png)
 
-    El tiempo de ejecución de tests es 8 s y de setup 10 s
+    El tiempo de ejecución de tests es 33 s y de setup 21 s
 
  - Versión de desarrollo:
     
-    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi56.png)
+    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi59.png)
 
-    El tiempo de ejecución de tests es 8 s y de setup 15 s
+    El tiempo de ejecución de tests es 40 s y de setup 42 s
  
  - Versión LTS: 
 
-    ![Captura de tiempos de versión LTS](../IMAGENES/justi57.png)
+    ![Captura de tiempos de versión LTS](../IMAGENES/justi60.png)
 
-    El tiempo de ejecución de tests es 10 s y de setup 16 s
+    El tiempo de ejecución de tests es 30 s y de setup 35 s
+
+
+Analizados todos los sistemas, según los tiempos medidos se decide finalmente por utilizar Circle CI para testear la versión estable de mi contenedor (1.27) pues tiene los tiempos más bajos en su totalidad. Para la versión de desarrollo se va a utilizar Semaphore pues es la que tiene tiempos más abajos (sin contar Circle CI puesto que ya la vamos a usar para la versión estable) y por último para la versión antigua más estable (fijada en go.mod, la versión 1.26) se va a utilizar Github Actions.
 
     
 
