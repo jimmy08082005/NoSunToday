@@ -1,0 +1,26 @@
+pipeline:
+  id: Benchmark
+  name: Benchmark
+  description: Ejecuta make test sobre el repositorio.
+  tags:
+    ai_generated: ""
+  clone:
+    enabled: true
+    connector: github_nosuntoday
+    repo: jimmy08082005/NoSunToday
+    ref:
+      type: branch
+      name: Objetivo-6
+  stages:
+    - id: test
+      name: Test
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      steps:
+        - id: make_test
+          run-test:
+            script: make test
+            intelligence:
+              disabled: false
