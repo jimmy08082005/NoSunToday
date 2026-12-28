@@ -133,7 +133,7 @@ Por último existen imagenes open source, que aplicando el filtro se ha encontra
 
 - openeuler/go
 
-Después de seguir estos criterios de búsqueda, otra opción plausible es utilizar imagenes de sistemas operativos como debian, alpine o ubuntu, aunque en estos habría que instalar la versión del lenguaje.
+Después de seguir estos criterios de búsqueda, otra opción plausible es utilizar imagenes de sistemas operativos como debian (y su versión slim), alpine o ubuntu, aunque en estos habría que instalar la versión del lenguaje.
 
 Una vez determinados los candidatos, los criterios de elección son los siguientes:
 
@@ -181,6 +181,11 @@ En cuanto al tamaño de la imagen:
 ![Captura de debian](../IMAGENES/justi33.png)
 En cuanto al tamaño de la imagen:
 ![Captura de tamaño debian](../IMAGENES/justi34.png)
+
+- Debian (slim):
+![Captura de debian slim](../IMAGENES/justis1.png)
+En cuanto al tamaño de la imagen:
+![Captura de tamaño debian slim](../IMAGENES/justis2.png)
 
 - Alpine:
 ![Captura de Alpine](../IMAGENES/justi35.png)
