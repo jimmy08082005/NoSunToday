@@ -1,5 +1,5 @@
 version: v1.0
-name: Benchmark Semaphore (3 versiones de Go)
+name: Benchmark semaphore (3 versiones de Go)
 
 agent:
   machine:
