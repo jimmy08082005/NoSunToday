@@ -11,3 +11,4 @@
 .env.local
 *.pem
 *.key
+logs/

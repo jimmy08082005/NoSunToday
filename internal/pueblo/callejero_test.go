@@ -5,6 +5,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"NoSunToday/internal/logger"
 )
 
 const rutaAtarfeJSON = "../../datos/atarfe.json"
@@ -17,7 +19,7 @@ func cargarAtarfe(t *testing.T) *Callejero {
 	}
 	defer f.Close()
 
-	callejero, err := NewCallejero(f)
+	callejero, err := NewCallejero(f, logger.NoOpLogger{})
 	if err != nil {
 		t.Fatalf("error cargando %s: %v", rutaAtarfeJSON, err)
 	}
@@ -94,7 +96,7 @@ func TestCalcularRutaErrores(t *testing.T) {
 			{"type": "way", "id": 11, "nodes": [3, 4], "tags": {"highway": "residential", "name": "Calle Sur"}}
 		]
 	}`
-	callejero, err := NewCallejero(strings.NewReader(jsonCallesAisladas))
+	callejero, err := NewCallejero(strings.NewReader(jsonCallesAisladas), logger.NoOpLogger{})
 	if err != nil {
 		t.Fatal(err)
 	}
