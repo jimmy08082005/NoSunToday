@@ -45,22 +45,28 @@ func extraerElementosOSM(elementos []elementoOSM) (map[int64]Coordenada, []Coord
 	return nodos, arboles, vias, nil
 }
 
-func construirTramos(vias []elementoOSM, nodos map[int64]Coordenada) []Tramo {
+func construirTramos(vias []elementoOSM, nodos map[int64]Coordenada) ([]Tramo, int) {
 	var tramos []Tramo
+	segmentosOmitidos := 0
+
 	for _, via := range vias {
 		nombre := NombreCalle(via.Tags["name"])
 		for i := 1; i < len(via.Nodes); i++ {
 			ini, ok1 := nodos[via.Nodes[i-1]]
 			fin, ok2 := nodos[via.Nodes[i]]
-			if ok1 && ok2 && ini != fin {
+			if !ok1 || !ok2 {
+				segmentosOmitidos++
+				continue
+			}
+			if ini != fin {
 				tramos = append(tramos, Tramo{Calle: nombre, Inicio: ini, Fin: fin})
 			}
 		}
 	}
-	return tramos
+	return tramos, segmentosOmitidos
 }
 
-func asignarArboles(tramos []Tramo, arboles []Coordenada) {
+func asignarArboles(tramos []Tramo, arboles []Coordenada) (asignados, descartados int) {
 	for _, arbol := range arboles {
 		mejorIdx, minDist := -1, distanciaMaximaArbolMetros
 		for i, t := range tramos {
@@ -70,8 +76,12 @@ func asignarArboles(tramos []Tramo, arboles []Coordenada) {
 		}
 		if mejorIdx != -1 {
 			tramos[mejorIdx].NumeroArboles++
+			asignados++
+		} else {
+			descartados++
 		}
 	}
+	return asignados, descartados
 }
 
 func hacerBidireccionales(tramos []Tramo) []Tramo {

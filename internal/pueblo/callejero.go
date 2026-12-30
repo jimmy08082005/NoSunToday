@@ -7,48 +7,98 @@ import (
 	"io"
 	"math"
 	"slices"
+	"time"
+
+	"NoSunToday/internal/logger"
 )
 
 type NombreCalle string
 
 type Callejero struct {
 	grafo map[Coordenada][]Tramo
+	log   logger.Logger
 }
 
-func NewCallejero(r io.Reader) (*Callejero, error) {
+func NewCallejero(r io.Reader, log logger.Logger) (*Callejero, error) {
+	if log == nil {
+		log = logger.NoOpLogger{}
+	}
+
+	inicio := time.Now()
+	log.Debug("iniciando carga del callejero desde datos OSM")
+
 	var datos struct {
 		Elements []elementoOSM `json:"elements"`
 	}
 	if err := json.NewDecoder(r).Decode(&datos); err != nil {
+		log.Error("error decodificando JSON de OSM", "error", err)
 		return nil, fmt.Errorf("error decodificando JSON de OSM: %w", err)
 	}
 
 	nodos, arboles, vias, err := extraerElementosOSM(datos.Elements)
 	if err != nil {
+		log.Error("error extrayendo elementos OSM", "error", err)
 		return nil, err
 	}
 
-	tramos := construirTramos(vias, nodos)
+	tramos, nodosFaltantes := construirTramos(vias, nodos)
+	if nodosFaltantes > 0 {
+		log.Warn("se omitieron segmentos por referencias a nodos inexistentes", "segmentos_omitidos", nodosFaltantes)
+	}
 	if len(tramos) == 0 {
+		log.Error("no se pudo construir el callejero: sin tramos válidos", "vias", len(vias), "nodos", len(nodos))
 		return nil, errors.New("no se puede crear un callejero sin tramos")
 	}
 
-	asignarArboles(tramos, arboles)
+	asignados, descartados := asignarArboles(tramos, arboles)
+	if descartados > 0 {
+		log.Warn("árboles fuera de la distancia máxima de asignación",
+			"asignados", asignados,
+			"descartados", descartados,
+			"distancia_max_m", distanciaMaximaArbolMetros,
+		)
+	}
 
 	g := make(map[Coordenada][]Tramo)
 	for _, t := range hacerBidireccionales(tramos) {
 		g[t.Inicio] = append(g[t.Inicio], t)
 	}
 
-	return &Callejero{grafo: g}, nil
+	log.Info("callejero cargado correctamente",
+		"nodos_grafo", len(g),
+		"tramos", len(tramos),
+		"arboles_asignados", asignados,
+		"duracion_ms", time.Since(inicio).Milliseconds(),
+	)
+
+	return &Callejero{grafo: g, log: log}, nil
 }
 
 func (callejero *Callejero) CalcularRuta(origen, destino NombreCalle) ([]NombreCalle, error) {
+	inicio := time.Now()
+	callejero.log.Info("petición de cálculo de ruta", "origen", origen, "destino", destino)
+
 	pasos, err := callejero.buscarCamino(origen, destino, Tramo.Coste)
 	if err != nil {
+		// El motivo concreto ya se registró en buscarCamino (evita duplicar el mismo fallo)
 		return nil, err
 	}
-	return nombresDeCalles(pasos), nil
+
+	calles := nombresDeCalles(pasos)
+	var totalArboles uint
+	for _, p := range pasos {
+		totalArboles += p.NumeroArboles
+	}
+
+	callejero.log.Info("ruta calculada con éxito",
+		"origen", origen,
+		"destino", destino,
+		"calles", len(calles),
+		"tramos", len(pasos),
+		"arboles_ruta", totalArboles,
+		"duracion_ms", time.Since(inicio).Milliseconds(),
+	)
+	return calles, nil
 }
 
 func nombresDeCalles(pasos []Tramo) []NombreCalle {
@@ -64,13 +114,16 @@ func nombresDeCalles(pasos []Tramo) []NombreCalle {
 func (callejero *Callejero) buscarCamino(origen, destino NombreCalle, costeTramo func(Tramo) float64) ([]Tramo, error) {
 	nodosOrigen := callejero.nodosDe(origen)
 	if len(nodosOrigen) == 0 {
+		callejero.log.Warn("calle de origen no encontrada", "origen", origen)
 		return nil, fmt.Errorf("calle no encontrada en el callejero: %s", origen)
 	}
 	nodosDestino := callejero.nodosDe(destino)
 	if len(nodosDestino) == 0 {
+		callejero.log.Warn("calle de destino no encontrada", "destino", destino)
 		return nil, fmt.Errorf("calle no encontrada en el callejero: %s", destino)
 	}
 	if origen == destino {
+		callejero.log.Info("origen y destino coinciden, ruta trivial", "calle", origen)
 		return nil, nil
 	}
 
@@ -84,10 +137,22 @@ func (callejero *Callejero) buscarCamino(origen, destino NombreCalle, costeTramo
 	for {
 		actual, ok := siguienteNodo(dist, visitado)
 		if !ok {
+			callejero.log.Warn("no existe ruta entre origen y destino",
+				"origen", origen,
+				"destino", destino,
+				"nodos_visitados", len(visitado),
+			)
 			return nil, fmt.Errorf("no existe ruta entre %s y %s", origen, destino)
 		}
 		if nodosDestino[actual] {
-			return reconstruirPasos(actual, previo), nil
+			pasos := reconstruirPasos(actual, previo)
+			callejero.log.Debug("camino encontrado en Dijkstra",
+				"origen", origen,
+				"destino", destino,
+				"nodos_visitados", len(visitado),
+				"tramos", len(pasos),
+			)
+			return pasos, nil
 		}
 		visitado[actual] = true
 
