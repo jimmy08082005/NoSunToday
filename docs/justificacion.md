@@ -336,6 +336,28 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
 
 Ahora que ya se han analizado todos los sistemas, según los tiempos medidos se decide finalmente por utilizar Circle CI para testear la versión estable de mi contenedor (1.27) pues tiene los tiempos más bajos en su totalidad. Para la versión de desarrollo se va a utilizar Semaphore pues es la que tiene tiempos más abajos (sin contar Circle CI puesto que ya la vamos a usar para la versión estable) y por último para la versión antigua más estable (fijada en go.mod, la versión 1.26) se va a utilizar Github Actions, al tener también tiempos más bajos con respecto a Harness y AppVeyor.
 
+## Registros de Actividad (logs)
+
+Para encontrar las posibles candidatas para utilizar como servicio de logging en mi proyecto, he seguido los siguientes criterios de búsqueda:
+
+- Que esté mantenida.
+
+- Que sea compatible con la versión del lenguaje de proyecto.
+
+Aplicando esos filtros, he encontrado las siguientes candidatas:
+
+- log/slog. 
+
+- zerolog.
+
+- zap.
+
+Para decidir cúal utilizar finalmente en mi proyecto, he seguido el siguiente criterio:
+
+- Que no requiera dependencias externas.
+
+Y la única librería de esas tres que no es externa es la estándar de Go, log/slog. Depender de librerías externas añade carga para un proyecto que no necesita el extra de rendimiento que tanto zerolog como zap ofrecen.
+
     
 
 
