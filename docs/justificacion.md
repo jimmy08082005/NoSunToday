@@ -218,8 +218,6 @@ Primero comenzamos buscando candidatos para el sistema de integración continua 
 
 - Sistema que se pueda conectar a GitHub (se activa automáticamente al hacer push en mi repositorio)
 
-- Sistema que sea compatible con Checks API
-
 Se han encontrado los siguientes candidatos que cumplen con estos criterios de búsqueda:
 
 - GitHub Actions: se menciona en el guión como posible candidato. Es nativo de Github y claramente compatible con Checks API
@@ -232,7 +230,7 @@ Se han encontrado los siguientes candidatos que cumplen con estos criterios de b
 
 - AppVeyor: plan gratuito, YAML como DSL y es compatible tanto con Github como con Checks API
 
-Después de determinar los candidatos, se establecen los criterios de selección. Nos vamos a quedar con los tres mejores sistemas para cada una de las tres versiones de go en las que vamos a ejecutar los tests (una estable, una de desarrollo y una LTS, la que este en go.mod):
+Después de determinar los candidatos, se establecen los criterios de selección. Nos vamos a quedar con los tres mejores sistemas para cada una de las tres versiones de go en las que vamos a ejecutar los tests (una estable, una de desarrollo y la estable más reciente, pues go no tiene versiones LTS, en este caso la 1.26 al ser la versión anterior que aún conserva soporte oficial):
 
 - Tiempo de ejecución de Tests
 
@@ -253,9 +251,9 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
 
     El tiempo de ejecución de tests es 10 s y de setup 17 s
  
- - Versión LTS: 
+ - Versión mínima: 
 
-    ![Captura de tiempos de versión LTS](../IMAGENES/justi48.png)
+    ![Captura de tiempos de versión mínima](../IMAGENES/justi48.png)
 
     El tiempo de ejecución de tests es 9 s y de setup 2 s
 
@@ -272,9 +270,9 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
 
     El tiempo de ejecución de tests es 8 s y de setup 12 s
  
- - Versión LTS: 
+ - Versión mínima: 
 
-    ![Captura de tiempos de versión LTS](../IMAGENES/justi51.png)
+    ![Captura de tiempos de versión mínima](../IMAGENES/justi51.png)
 
     El tiempo de ejecución de tests es 12 s y de setup 7 s
 
@@ -291,9 +289,9 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
 
     El tiempo de ejecución de tests es 8 s y de setup 15 s
  
- - Versión LTS: 
+ - Versión mínima: 
 
-    ![Captura de tiempos de versión LTS](../IMAGENES/justi54.png)
+    ![Captura de tiempos de versión mínima](../IMAGENES/justi54.png)
 
     El tiempo de ejecución de tests es 6 s y de setup 14 s
 
@@ -302,19 +300,19 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
 
     ![Captura de tiempos de versión estable](../IMAGENES/justi55.png)
 
-    El tiempo de ejecución de tests es 8 s y de setup 10 s
+    El tiempo de ejecución de tests es 8 s y de setup 46 s
 
  - Versión de desarrollo:
     
     ![Captura de tiempos de versión desarrollo](../IMAGENES/justi56.png)
 
-    El tiempo de ejecución de tests es 8 s y de setup 15 s
+    El tiempo de ejecución de tests es 8 s y de setup 41 s
  
- - Versión LTS: 
+ - Versión mínima: 
 
-    ![Captura de tiempos de versión LTS](../IMAGENES/justi57.png)
+    ![Captura de tiempos de versión mínima](../IMAGENES/justi57.png)
 
-    El tiempo de ejecución de tests es 10 s y de setup 16 s
+    El tiempo de ejecución de tests es 10 s y de setup 49 s
 
 - AppVeyor:
  - Versión estable (del contenedor):
@@ -329,14 +327,14 @@ Definidos los criterios de selección, probamos en cada uno de los sistemas para
 
     El tiempo de ejecución de tests es 40 s y de setup 42 s
  
- - Versión LTS: 
+ - Versión mínima: 
 
-    ![Captura de tiempos de versión LTS](../IMAGENES/justi60.png)
+    ![Captura de tiempos de versión mínima](../IMAGENES/justi60.png)
 
     El tiempo de ejecución de tests es 30 s y de setup 35 s
 
 
-Ahora que ya se han analizado todos los sistemas, según los tiempos medidos se decide finalmente por utilizar Circle CI para testear la versión estable de mi contenedor (1.27) pues tiene los tiempos más bajos en su totalidad. Para la versión de desarrollo se va a utilizar Semaphore pues es la que tiene tiempos más abajos (sin contar Circle CI puesto que ya la vamos a usar para la versión estable) y por último para la versión antigua más estable (fijada en go.mod, la versión 1.26) se va a utilizar Github Actions.
+Ahora que ya se han analizado todos los sistemas, según los tiempos medidos se decide finalmente por utilizar Circle CI para testear la versión estable de mi contenedor (1.27) pues tiene los tiempos más bajos en su totalidad. Para la versión de desarrollo se va a utilizar Semaphore pues es la que tiene tiempos más abajos (sin contar Circle CI puesto que ya la vamos a usar para la versión estable) y por último para la versión antigua más estable (fijada en go.mod, la versión 1.26) se va a utilizar Github Actions, al tener también tiempos más bajos con respecto a Harness y AppVeyor.
 
     
 
