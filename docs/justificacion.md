@@ -358,7 +358,29 @@ Para decidir cúal utilizar finalmente en mi proyecto, he seguido el siguiente c
 
 Y la única librería de esas tres que no es externa es la estándar de Go, log/slog. Depender de librerías externas añade carga para un proyecto que no necesita el extra de rendimiento que tanto zerolog como zap ofrecen.
 
-    
+## Librerías de Configuración
+
+Buscando información sobre las diferentes librerías de configuración de Go se han encontrado las siguientes candidatas:
+
+- os.LookupEnv + flag
+
+- koanf
+
+- viper
+
+- caarlos0
+
+Los criterios que voy a seguir para decidir que librería usar son los siguientes:
+
+- Soporte con configuración remota (etcd)
+
+- Capaz de leer ficheros .env
+
+- Dependencias
+
+Teniendo en cuenta estos criterios, tanto os.LookupEnv + flag como caarlos0 no leen ficheros .env, por lo que la decisión es si utilizar koanf o viper. Ambas tienen soporte con proveedores como etcd por lo que el criterio de desempate son las dependencias, puesto que con koanf solo importas lo que usas mientras que viper arrastra bastantes dependencias. Por lo tanto, me decanto por koanf en este caso.
+
+  
 
 
 
