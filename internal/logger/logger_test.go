@@ -76,7 +76,6 @@ func TestNewSlogLoggerFormatoJSONYFiltrado(t *testing.T) {
 func TestNewFileLoggerCreacionYAppend(t *testing.T) {
 	ruta := filepath.Join(t.TempDir(), "subcarpeta", "app.log")
 
-	// Primera apertura: crea subcarpeta y fichero
 	log1, f1, err := NewFileLogger(ruta, "info")
 	if err != nil {
 		t.Fatalf("error creando file logger: %v", err)
@@ -86,7 +85,6 @@ func TestNewFileLoggerCreacionYAppend(t *testing.T) {
 		t.Fatalf("error cerrando primer fichero: %v", err)
 	}
 
-	// Segunda apertura: debe añadir sin borrar lo anterior (modo append)
 	log2, f2, err := NewFileLogger(ruta, "debug")
 	if err != nil {
 		t.Fatalf("error reabriendo file logger: %v", err)
