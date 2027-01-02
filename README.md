@@ -59,7 +59,7 @@ Este repositorio cuenta con un gestor de dependencias y un gestor de tareas cuya
 
 ### Herramientas de Tests
 
-Las herramientas de tests se justifican [aquí](docs/justificacion.md). Se ha decidido utilizar "testing", el Test Runner nativo y estándar de Go.
+Las herramientas de tests se justifican [aquí](docs/justificacion.md). Se ha decidido utilizar "testing", el Test Runner nativo y estándar de Go. 
 
 
 
