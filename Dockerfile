@@ -4,7 +4,7 @@ RUN apk upgrade --no-cache \
     && apk add --no-cache make \
     && adduser -D testuser
 
-ENV HOME=/tmp
+ENV GOCACHE=/tmp/go-build
 
 USER testuser
 WORKDIR /app/test
