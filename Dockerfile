@@ -7,7 +7,6 @@ RUN apk upgrade --no-cache \
 ENV GOCACHE=/tmp/go-build
 
 USER testuser
-
 WORKDIR /app/test
 
 ENTRYPOINT ["make", "test"]
