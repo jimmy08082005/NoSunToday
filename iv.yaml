@@ -4,3 +4,4 @@ automatizar:
  fichero: Makefile
  orden: make
 test: internal/pueblo/ruta_optima_test.go
+CI: .circleci/config.yml

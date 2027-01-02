@@ -1,0 +1,16 @@
+version: 2.1
+
+jobs:
+  test-estable:
+    docker:
+      - image: jimmy08082005/nosuntoday
+    steps:
+      - checkout
+      - run:
+          name: Ejecutar tests
+          command: make test
+
+workflows:
+  ci-estable:
+    jobs:
+      - test-estable

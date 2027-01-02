@@ -208,6 +208,136 @@ Comparando los tamaños de las imagenes en local (tanto Disk Usage como Content 
 
 Nuevamente se observa como los tamaños de la imagen base de Alpine y Golang Alpine son los más bajos, pero es en Golang Alpine dónde el tiempo de instalación y ejecución de tests es más bajo (17.1 s frente a 20.08 s de la imagen base de Alpine), por lo que finalmente me decantó por utilizar Golang Alpine.
 
+## Sistemas de Integración Continua
+
+Primero comenzamos buscando candidatos para el sistema de integración continua encargado de ejecutar los tests cuando haya modificaciones en el código. Para ello, se establecen los siguientes criterios de búsqueda:
+
+- Sistema que ofrezca un servicio totalmente gratuito o al menos "Freemium"
+
+- Sistema que contenga un DSL para la configuración de la Infraestructura Virtual
+
+- Sistema que se pueda conectar a GitHub (se activa automáticamente al hacer push en mi repositorio)
+
+Se han encontrado los siguientes candidatos que cumplen con estos criterios de búsqueda:
+
+- GitHub Actions: se menciona en el guión como posible candidato. Es nativo de Github y claramente compatible con Checks API
+
+- CircleCI: también mencionado en el guión. Se integra bien con Github y es compatible con Checks API
+
+- Semaphore CI: el otro que destaca en el guión. Cumple como los otros candidatos
+
+- Harness: tiene plan gratuito, su DSL es YAML, se puede conectar a Github y es compatible con Checks API
+
+- AppVeyor: plan gratuito, YAML como DSL y es compatible tanto con Github como con Checks API
+
+Después de determinar los candidatos, se establecen los criterios de selección. Nos vamos a quedar con los tres mejores sistemas para cada una de las tres versiones de go en las que vamos a ejecutar los tests (una estable, una de desarrollo y la estable más reciente, pues go no tiene versiones LTS, en este caso la 1.26 al ser la versión anterior que aún conserva soporte oficial):
+
+- Tiempo de ejecución de Tests
+
+- Tiempo del setup (todo lo que no sea la ejecución de los tests)
+
+Definidos los criterios de selección, probamos en cada uno de los sistemas para cada una de las tres versiones:
+
+- Github Actions:
+ - Versión estable (del contenedor):
+
+    ![Captura de tiempos de versión estable](../IMAGENES/justi46.png)
+
+    El tiempo de ejecución de tests es 11 s y de setup 8 s
+
+ - Versión de desarrollo:
+    
+    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi47.png)
+
+    El tiempo de ejecución de tests es 10 s y de setup 17 s
+ 
+ - Versión mínima: 
+
+    ![Captura de tiempos de versión mínima](../IMAGENES/justi48.png)
+
+    El tiempo de ejecución de tests es 9 s y de setup 2 s
+
+- CircleCI:
+ - Versión estable (del contenedor):
+
+    ![Captura de tiempos de versión estable](../IMAGENES/justi49.png)
+
+    El tiempo de ejecución de tests es 9 s y de setup 6 s
+
+ - Versión de desarrollo:
+    
+    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi50.png)
+
+    El tiempo de ejecución de tests es 8 s y de setup 12 s
+ 
+ - Versión mínima: 
+
+    ![Captura de tiempos de versión mínima](../IMAGENES/justi51.png)
+
+    El tiempo de ejecución de tests es 12 s y de setup 7 s
+
+- Semaphore CI:
+ - Versión estable (del contenedor):
+
+    ![Captura de tiempos de versión estable](../IMAGENES/justi52.png)
+
+    El tiempo de ejecución de tests es 7 s y de setup 12 s
+
+ - Versión de desarrollo:
+    
+    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi53.png)
+
+    El tiempo de ejecución de tests es 8 s y de setup 15 s
+ 
+ - Versión mínima: 
+
+    ![Captura de tiempos de versión mínima](../IMAGENES/justi54.png)
+
+    El tiempo de ejecución de tests es 6 s y de setup 14 s
+
+- Harness:
+ - Versión estable (del contenedor):
+
+    ![Captura de tiempos de versión estable](../IMAGENES/justi55.png)
+
+    El tiempo de ejecución de tests es 8 s y de setup 46 s
+
+ - Versión de desarrollo:
+    
+    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi56.png)
+
+    El tiempo de ejecución de tests es 8 s y de setup 41 s
+ 
+ - Versión mínima: 
+
+    ![Captura de tiempos de versión mínima](../IMAGENES/justi57.png)
+
+    El tiempo de ejecución de tests es 10 s y de setup 49 s
+
+- AppVeyor:
+ - Versión estable (del contenedor):
+
+    ![Captura de tiempos de versión estable](../IMAGENES/justi58.png)
+
+    El tiempo de ejecución de tests es 33 s y de setup 21 s
+
+ - Versión de desarrollo:
+    
+    ![Captura de tiempos de versión desarrollo](../IMAGENES/justi59.png)
+
+    El tiempo de ejecución de tests es 40 s y de setup 42 s
+ 
+ - Versión mínima: 
+
+    ![Captura de tiempos de versión mínima](../IMAGENES/justi60.png)
+
+    El tiempo de ejecución de tests es 30 s y de setup 35 s
+
+
+Ahora que ya se han analizado todos los sistemas, según los tiempos medidos se decide finalmente por utilizar Circle CI para testear la versión estable de mi contenedor (1.27) pues tiene los tiempos más bajos en su totalidad. Para la versión de desarrollo se va a utilizar Semaphore pues es la que tiene tiempos más abajos (sin contar Circle CI puesto que ya la vamos a usar para la versión estable) y por último para la versión antigua más estable (fijada en go.mod, la versión 1.26) se va a utilizar Github Actions, al tener también tiempos más bajos con respecto a Harness y AppVeyor.
+
+    
+
 
 
 

@@ -1,0 +1,21 @@
+name: CI - Mínima (go.mod)
+
+on:
+  push:
+
+jobs:
+  test-gomod:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v7
+
+      - name: Leer versión de go.mod y descargar imagen Go
+        run: |
+          GO_VER=$(awk '/^go /{print $2}' go.mod)
+          echo "GO_VER=$GO_VER" >> "$GITHUB_ENV"
+          docker pull "golang:${GO_VER}"
+
+      - name: Ejecutar tests
+        run: docker run --rm -v "$PWD":/app -w /app "golang:${GO_VER}" make test
